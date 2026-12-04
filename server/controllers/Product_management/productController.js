@@ -14,6 +14,21 @@ const parseVariants = (raw) => {
     }
 };
 
+// ── NEW: Categories parse (JSON array string + fallback single category) ──
+// Frontend sends categories as JSON string: '["id1","id2"]'
+// Agar categories na aayen to single `category` field use hogi
+const parseCategoryIds = (raw, fallback) => {
+    let ids = [];
+    try {
+        const arr = raw ? JSON.parse(raw) : [];
+        ids = Array.isArray(arr) ? arr : [];
+    } catch {
+        ids = [];
+    }
+    if (ids.length === 0 && fallback) ids = [fallback];
+    return [...new Set(ids.map(Number).filter(n => n > 0))];
+};
+
 // ── ✅ NEW: Sanitize rich-text description (admin editor HTML) ────────────
 const cleanDescription = (html) =>
     sanitizeHtml(html || '', {
@@ -37,17 +52,23 @@ exports.addProduct = async (req, res) => {
 
         const {
             name, category, sku, buyingPrice, sellingPrice,
-            stockQuantity, metaKeywords, attributes, brand, variants: rawVariants, ...rest
+            stockQuantity, metaKeywords, attributes, brand,
+            variants: rawVariants, categories: rawCategories, ...rest
         } = req.body;
 
         const variants = parseVariants(rawVariants);
+        const categoryIds = parseCategoryIds(rawCategories, category);
+        if (categoryIds.length === 0) {
+            return res.status(400).json({ success: false, message: "At least one category is required" });
+        }
 
         const product = await Product.create({
             ...rest,
             description: cleanDescription(rest.description),   // ✅ sanitized HTML
             name,
             sku,
-            category_id: Number(category),
+            category_id: categoryIds[0],   // primary category
+            categoryIds,                   // saari categories (junction table me jayengi)
             brand_id: brand ? Number(brand) : null,
             buyingPrice: Number(buyingPrice),
             sellingPrice: Number(sellingPrice),
@@ -127,14 +148,24 @@ exports.updateProduct = async (req, res) => {
         const {
             name, category, sku, buyingPrice, sellingPrice,
             stockQuantity, metaKeywords, attributes, brand,
-            variants: rawVariants, ...rest
+            variants: rawVariants, categories: rawCategories, ...rest
         } = req.body;
 
         const updateData = { ...rest };
 
         if (name !== undefined) updateData.name = name;
         if (sku !== undefined) updateData.sku = sku;
-        if (category !== undefined) updateData.category_id = Number(category);
+
+        // ── CHANGED: categories ab array me handle hoti hain ──
+        if (rawCategories !== undefined || category !== undefined) {
+            const categoryIds = parseCategoryIds(rawCategories, category);
+            if (categoryIds.length === 0) {
+                return res.status(400).json({ success: false, message: "At least one category is required" });
+            }
+            updateData.categoryIds = categoryIds;
+            updateData.category_id = categoryIds[0];   // primary category
+        }
+
         if (brand !== undefined) updateData.brand_id = brand ? Number(brand) : null; // ✅ empty brand => null (pehle 0 ban jaata tha)
         if (buyingPrice !== undefined) updateData.buyingPrice = Number(buyingPrice);
         if (sellingPrice !== undefined) updateData.sellingPrice = Number(sellingPrice);

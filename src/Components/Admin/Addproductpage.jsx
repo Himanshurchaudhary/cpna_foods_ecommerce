@@ -582,6 +582,14 @@ function resolveId(field) {
     return field;
 }
 
+// ── NEW: product se saari category IDs nikalta hai (array ya single dono handle) ──
+function getCategoryIds(p) {
+    const list = Array.isArray(p.categories) && p.categories.length > 0
+        ? p.categories
+        : (p.category ? [p.category] : []);
+    return list.map(resolveId).filter(Boolean);
+}
+
 // ─── MAIN COMPONENT ──────────────────────────────────────────
 export default function AddProductPage({ existingProduct = null, onSaved, onCancel }) {
     const isEditMode = Boolean(existingProduct);
@@ -642,8 +650,7 @@ export default function AddProductPage({ existingProduct = null, onSaved, onCanc
         setBrand(resolveId(p.brand));
         setUnit(p.unit || "");
         setSku(p.sku || "");
-        const catId = resolveId(p.category);
-        setSelectedCategories(catId ? [catId] : []);
+        setSelectedCategories(getCategoryIds(p));   // ✅ sari categories load hongi
         setBuyingPrice(p.buyingPrice ?? "");
         setSellingPrice(p.sellingPrice ?? p.price ?? "");
         setDiscountPrice(p.discountPrice ?? "0");
@@ -773,6 +780,8 @@ export default function AddProductPage({ existingProduct = null, onSaved, onCanc
             fd.append("brand", brand);
             fd.append("unit", unit);
             fd.append("sku", sku);
+            // ✅ sari categories JSON array me; "category" = primary (pehli) category
+            fd.append("categories", JSON.stringify(selectedCategories));
             fd.append("category", selectedCategories[0]);
             fd.append("buyingPrice", buyingPrice);
             fd.append("sellingPrice", sellingPrice);
@@ -818,6 +827,7 @@ export default function AddProductPage({ existingProduct = null, onSaved, onCanc
             setDiscountPrice(p.discountPrice ?? "0"); setStockQty(p.stockQuantity ?? "");
             setMinOrderQty(p.minOrderQuantity ?? "1"); setMetaTitle(p.metaTitle || "");
             setMetaDesc(p.metaDescription || ""); setThumbnail(null); setAdditionalImages([]);
+            setSelectedCategories(getCategoryIds(p));   // ✅ categories bhi restore
             setVariants(Array.isArray(p.variants) ? p.variants.map(v => ({ ...v, _id: v.id || Math.random().toString(36).slice(2) })) : []);
             return;
         }
