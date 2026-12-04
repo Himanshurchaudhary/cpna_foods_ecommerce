@@ -1,5 +1,25 @@
 const { pool } = require('../../config/db');
 
+// ── Valid product columns (sirf ye hi INSERT/UPDATE me jayenge) ───────────
+const PRODUCT_COLUMNS = [
+    'name', 'slug', 'shortDescription', 'description', 'brand_id', 'unit', 'sku',
+    'category_id', 'buyingPrice', 'sellingPrice', 'discountPrice', 'stockQuantity',
+    'minOrderQuantity', 'thumbnail', 'videoType', 'videoUrl', 'metaTitle',
+    'metaDescription', 'createdBy',
+];
+
+// Sirf valid columns rakhta hai; undefined aur array/object values hata deta hai
+const pickProductColumns = (obj) => {
+    const out = {};
+    for (const key of PRODUCT_COLUMNS) {
+        const val = obj[key];
+        if (val === undefined) continue;
+        if (val !== null && typeof val === 'object') continue;
+        out[key] = val;
+    }
+    return out;
+};
+
 const createProductTables = async () => {
     // Main products table
     await pool.query(`
@@ -63,7 +83,7 @@ const createProductTables = async () => {
         )
     `);
 
-    // ── NEW: product variants ──────────────────────────────────────────────
+    // product variants
     await pool.query(`
         CREATE TABLE IF NOT EXISTS product_variants (
             id               INT AUTO_INCREMENT PRIMARY KEY,
@@ -79,6 +99,17 @@ const createProductTables = async () => {
             createdAt        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updatedAt        TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+        )
+    `);
+
+    // multiple categories per product
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS product_categories (
+            product_id  INT NOT NULL,
+            category_id INT NOT NULL,
+            PRIMARY KEY (product_id, category_id),
+            FOREIGN KEY (product_id)  REFERENCES products(id)   ON DELETE CASCADE,
+            FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
         )
     `);
 };
@@ -110,10 +141,25 @@ const deleteChildren = async (productId) => {
     await pool.query(`DELETE FROM product_attributes WHERE product_id = ?`, [productId]);
 };
 
-// ── NEW: variant helpers ───────────────────────────────────────────────────
+/* ── Category helpers ────────────────────────────────────────────────────── */
+
+const insertCategories = async (productId, categoryIds) => {
+    const ids = [...new Set(categoryIds || [])].filter(Boolean);
+    if (ids.length === 0) return;
+    const rows = ids.map(cid => [productId, cid]);
+    await pool.query(
+        `INSERT INTO product_categories (product_id, category_id) VALUES ?`,
+        [rows]
+    );
+};
+
+const deleteCategories = async (productId) => {
+    await pool.query(`DELETE FROM product_categories WHERE product_id = ?`, [productId]);
+};
+
+/* ── Variant helpers ─────────────────────────────────────────────────────── */
 
 /**
- * Insert variants for a product.
  * variants = [{ label, sku, buyingPrice, sellingPrice, discountPrice, stockQuantity, minOrderQuantity, isDefault }]
  */
 const insertVariants = async (productId, variants) => {
@@ -154,18 +200,28 @@ const attachVariants = async (product) => {
     return product;
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
+/* ── Attach children ─────────────────────────────────────────────────────── */
 
 const attachChildren = async (product) => {
     const [images] = await pool.query(`SELECT imageUrl FROM product_images     WHERE product_id = ?`, [product.id]);
     const [keywords] = await pool.query(`SELECT keyword  FROM product_keywords   WHERE product_id = ?`, [product.id]);
     const [attributes] = await pool.query(`SELECT \`key\`, \`value\` FROM product_attributes WHERE product_id = ?`, [product.id]);
 
+    // Saari categories; primary category (products.category_id) hamesha pehle aayegi
+    const [categories] = await pool.query(
+        `SELECT c.id, c.name, c.thumbnail
+         FROM product_categories pc
+         JOIN categories c ON c.id = pc.category_id
+         WHERE pc.product_id = ?
+         ORDER BY (c.id = ?) DESC, c.name ASC`,
+        [product.id, product.category_id]
+    );
+
     product.additionalImages = images.map(r => r.imageUrl);
     product.metaKeywords = keywords.map(r => r.keyword);
     product.attributes = attributes;
+    product.categories = categories;
 
-    // attach variants too
     await attachVariants(product);
     return product;
 };
@@ -197,7 +253,8 @@ const shape = (row) => {
 const Product = {
 
     create: async (data) => {
-        const { additionalImages, metaKeywords, attributes, variants, ...flat } = data;
+        const { additionalImages, metaKeywords, attributes, variants, categoryIds, ...rest } = data;
+        const flat = pickProductColumns(rest);
 
         const fields = Object.keys(flat);
         const placeholders = fields.map(() => '?').join(', ');
@@ -209,7 +266,13 @@ const Product = {
         );
 
         await insertChildren(result.insertId, additionalImages, metaKeywords, attributes);
-        await insertVariants(result.insertId, variants);   // ← NEW
+        await insertVariants(result.insertId, variants);
+
+        // categoryIds na ho (jaise bulk import) to primary category_id use karo
+        await insertCategories(
+            result.insertId,
+            categoryIds?.length ? categoryIds : [flat.category_id]
+        );
 
         const [rows] = await pool.query(`${BASE_SELECT} WHERE p.id = ?`, [result.insertId]);
         return attachChildren(shape(rows[0]));
@@ -229,7 +292,10 @@ const Product = {
                 [filters.category_id, filters.category_id]
             );
             const catIds = subCats.map(c => c.id);
-            where += ` AND p.category_id IN (${catIds.map(() => '?').join(',')})`;
+            where += ` AND p.id IN (
+                SELECT product_id FROM product_categories
+                WHERE category_id IN (${catIds.map(() => '?').join(',')})
+            )`;
             vals.push(...catIds);
         }
 
@@ -255,7 +321,10 @@ const Product = {
                 [filters.category_id, filters.category_id]
             );
             const catIds = subCats.map(c => c.id);
-            where += ` AND category_id IN (${catIds.map(() => '?').join(',')})`;
+            where += ` AND id IN (
+                SELECT product_id FROM product_categories
+                WHERE category_id IN (${catIds.map(() => '?').join(',')})
+            )`;
             vals.push(...catIds);
         }
 
@@ -270,7 +339,8 @@ const Product = {
     },
 
     findByIdAndUpdate: async (id, data) => {
-        const { additionalImages, metaKeywords, attributes, variants, ...flat } = data;
+        const { additionalImages, metaKeywords, attributes, variants, categoryIds, ...rest } = data;
+        const flat = pickProductColumns(rest);
 
         if (Object.keys(flat).length > 0) {
             const fields = Object.keys(flat);
@@ -284,10 +354,14 @@ const Product = {
             await insertChildren(id, additionalImages ?? [], metaKeywords ?? [], attributes ?? []);
         }
 
-        // ── NEW: replace variants when provided ────────────────────────────
         if (variants !== undefined) {
             await deleteVariants(id);
             await insertVariants(id, variants);
+        }
+
+        if (categoryIds !== undefined) {
+            await deleteCategories(id);
+            await insertCategories(id, categoryIds);
         }
 
         const [rows] = await pool.query(`${BASE_SELECT} WHERE p.id = ?`, [id]);
