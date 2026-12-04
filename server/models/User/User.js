@@ -14,13 +14,14 @@ const createUserTables = async () => {
             gender      ENUM('Male','Female','Other','Prefer not to say','') DEFAULT '',
             dateOfBirth DATE         DEFAULT NULL,
             isActive         BOOLEAN      DEFAULT true,
-resetToken       VARCHAR(64)  DEFAULT NULL,
-resetTokenExpiry DATETIME     DEFAULT NULL,
-createdAt        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
-updatedAt        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            resetToken       VARCHAR(64)  DEFAULT NULL,
+            resetTokenExpiry DATETIME     DEFAULT NULL,
+            createdAt        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+            updatedAt        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         )
     `);
 
+    // ── CHANGED: pincode aur state hata diye ──
     await pool.query(`
         CREATE TABLE IF NOT EXISTS user_addresses (
             id        INT AUTO_INCREMENT PRIMARY KEY,
@@ -28,8 +29,6 @@ updatedAt        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMEST
             name      VARCHAR(255) NOT NULL,
             phone     VARCHAR(20)  NOT NULL,
             altPhone  VARCHAR(20)  DEFAULT '',
-            pincode   VARCHAR(20)  NOT NULL,
-            state     VARCHAR(100) NOT NULL,
             city      VARCHAR(100) NOT NULL,
             house     VARCHAR(255) NOT NULL,
             road      VARCHAR(255) NOT NULL,
@@ -52,28 +51,6 @@ updatedAt        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMEST
             FOREIGN KEY (user_id)    REFERENCES users(id)    ON DELETE CASCADE,
             FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
         )
-    `);
-
-    // ── Serviceable Pincodes ──────────────────────────────────────────────
-    await pool.query(`
-        CREATE TABLE IF NOT EXISTS serviceable_pincodes (
-            id        INT AUTO_INCREMENT PRIMARY KEY,
-            pincode   VARCHAR(20)  NOT NULL UNIQUE,
-            city      VARCHAR(100) DEFAULT '',
-            state     VARCHAR(100) DEFAULT '',
-            isActive  BOOLEAN      DEFAULT true,
-            createdAt TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    // Seed: starting pincodes — apne area ke pincodes yahan add karo
-    await pool.query(`
-        INSERT IGNORE INTO serviceable_pincodes (pincode, city, state) VALUES
-            ('800001', 'Patna', 'Bihar'),
-            ('800002', 'Patna', 'Bihar'),
-            ('800003', 'Patna', 'Bihar'),
-            ('800004', 'Patna', 'Bihar'),
-            ('800005', 'Patna', 'Bihar')
     `);
 };
 
@@ -140,12 +117,13 @@ const User = {
     },
 
     findByResetToken: async (token) => {
-    const [rows] = await pool.query(
-        `SELECT * FROM users WHERE resetToken = ? AND resetTokenExpiry > NOW() LIMIT 1`,
-        [token]
-    );
-    return rows[0] || null;
-},
+        const [rows] = await pool.query(
+            `SELECT * FROM users WHERE resetToken = ? AND resetTokenExpiry > NOW() LIMIT 1`,
+            [token]
+        );
+        return rows[0] || null;
+    },
+
     // ── Check phone uniqueness excluding a specific user ──────────────────
     phoneExistsForOtherUser: async (phone, excludeId) => {
         const [rows] = await pool.query(
@@ -188,14 +166,13 @@ const User = {
             );
         }
 
-        const [result] = await pool.query(`
+        await pool.query(`
             INSERT INTO user_addresses
-                (user_id, name, phone, altPhone, pincode, state, city, house, road, landmark, type, isDefault)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (user_id, name, phone, altPhone, city, house, road, landmark, type, isDefault)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `, [
             userId, data.name, data.phone, data.altPhone ?? '',
-            data.pincode, data.state, data.city,
-            data.house, data.road, data.landmark ?? '',
+            data.city, data.house, data.road, data.landmark ?? '',
             data.type ?? 'Home', shouldBeDefault,
         ]);
 
@@ -218,14 +195,13 @@ const User = {
 
         await pool.query(`
             UPDATE user_addresses SET
-                name = ?, phone = ?, altPhone = ?, pincode = ?, state = ?,
-                city = ?, house = ?, road = ?, landmark = ?, type = ?,
+                name = ?, phone = ?, altPhone = ?, city = ?,
+                house = ?, road = ?, landmark = ?, type = ?,
                 isDefault = ?
             WHERE id = ? AND user_id = ?
         `, [
             data.name, data.phone, data.altPhone ?? '',
-            data.pincode, data.state, data.city,
-            data.house, data.road, data.landmark ?? '',
+            data.city, data.house, data.road, data.landmark ?? '',
             data.type ?? 'Home',
             data.isDefault && !addr.isDefault ? true : addr.isDefault,
             addressId, userId,
@@ -270,19 +246,6 @@ const User = {
 
         return await User.getAddresses(userId);
     },
-
-    // ── Pincode serviceability check ──────────────────────────────────────
-    checkPincode: async (pincode) => {
-    const trimmed = pincode.trim();
-    
-    // Sirf format check — 6 digit Indian pincode
-    const isValidIndianPincode = /^[1-9][0-9]{5}$/.test(trimmed);
-    
-    if (!isValidIndianPincode) return null;
-    
-    // Valid hai to city/state unknown return karo
-    return { pincode: trimmed, city: 'India', state: 'India' };
-},
 
     // ── Pagination (used by notificationController) ───────────────────────
     findWithPagination: async (filters = {}, { page = 1, limit = 50 } = {}) => {

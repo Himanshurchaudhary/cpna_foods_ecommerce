@@ -362,7 +362,7 @@ const groupByStore = (items) => {
 // ═══════════════════════════════════════════════════════════════════════════
 // ─── ADDRESS FORM MODAL ─────────────────────────────────────────────────────
 // ═══════════════════════════════════════════════════════════════════════════
-const EMPTY_FORM = { name: "", phone: "", altPhone: "", pincode: "", state: "", city: "", house: "", road: "", landmark: "", type: "Home", isDefault: false };
+const EMPTY_FORM = { name: "", phone: "", altPhone: "", city: "", house: "", road: "", landmark: "", type: "Home", isDefault: false };
 
 const AddressFormModal = ({ initial, onSave, onClose, saving }) => {
   const [form, setForm] = useState(initial || EMPTY_FORM);
@@ -375,8 +375,6 @@ const AddressFormModal = ({ initial, onSave, onClose, saving }) => {
     const e = {};
     if (!form.name.trim()) e.name = "Full name is required";
     if (!form.phone.trim()) e.phone = "Phone number is required";
-    if (!form.pincode.trim()) e.pincode = "Pincode is required";
-    if (!form.state.trim()) e.state = "State is required";
     if (!form.city.trim()) e.city = "City is required";
     if (!form.house.trim()) e.house = "House/Building is required";
     if (!form.road.trim()) e.road = "Road/Area is required";
@@ -397,8 +395,6 @@ const AddressFormModal = ({ initial, onSave, onClose, saving }) => {
         const addr = data.address || {};
         setForm(f => ({
           ...f,
-          pincode: addr.postcode || f.pincode,
-          state: addr.state || f.state,
           city: addr.city || addr.town || addr.village || f.city,
           road: addr.road || addr.suburb || f.road,
         }));
@@ -457,36 +453,16 @@ const AddressFormModal = ({ initial, onSave, onClose, saving }) => {
             )}
           </div>
 
-          {/* Pincode + Location */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            <div>
-              <label style={labelStyle}>Pincode <span style={{ color: "#ef4444" }}>*</span></label>
-              <input style={inputStyle(errors.pincode)} placeholder="Pincode*" value={form.pincode} onChange={e => set("pincode", e.target.value)}
-                onFocus={e => e.target.style.borderColor = "#16a34a"} onBlur={e => e.target.style.borderColor = errors.pincode ? "#ef4444" : "#e5e7eb"} />
-              {errors.pincode && <div style={errStyle}>{errors.pincode}</div>}
-            </div>
-            <div style={{ display: "flex", alignItems: "flex-end" }}>
-              <button onClick={useMyLocation} disabled={locating}
-                style={{ width: "100%", padding: "10px 8px", background: locating ? "#1d4ed8" : "#2563eb", color: "#fff", border: "none", borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: locating ? "not-allowed" : "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                {locating ? <><SpinnerIcon size={13} /> Locating…</> : <><LocateIcon /> Use location</>}
-              </button>
-            </div>
-          </div>
-
-          {/* State + City */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            <div>
-              <label style={labelStyle}>State <span style={{ color: "#ef4444" }}>*</span></label>
-              <input style={inputStyle(errors.state)} placeholder="State*" value={form.state} onChange={e => set("state", e.target.value)}
-                onFocus={e => e.target.style.borderColor = "#16a34a"} onBlur={e => e.target.style.borderColor = errors.state ? "#ef4444" : "#e5e7eb"} />
-              {errors.state && <div style={errStyle}>{errors.state}</div>}
-            </div>
-            <div>
-              <label style={labelStyle}>City <span style={{ color: "#ef4444" }}>*</span></label>
-              <input style={inputStyle(errors.city)} placeholder="City*" value={form.city} onChange={e => set("city", e.target.value)}
-                onFocus={e => e.target.style.borderColor = "#16a34a"} onBlur={e => e.target.style.borderColor = errors.city ? "#ef4444" : "#e5e7eb"} />
-              {errors.city && <div style={errStyle}>{errors.city}</div>}
-            </div>
+          {/* Use my location + City */}
+          <div>
+            <button onClick={useMyLocation} disabled={locating}
+              style={{ width: "100%", padding: "10px 8px", marginBottom: 12, background: locating ? "#1d4ed8" : "#2563eb", color: "#fff", border: "none", borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: locating ? "not-allowed" : "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              {locating ? <><SpinnerIcon size={13} /> Locating…</> : <><LocateIcon /> Use my location</>}
+            </button>
+            <label style={labelStyle}>City <span style={{ color: "#ef4444" }}>*</span></label>
+            <input style={inputStyle(errors.city)} placeholder="City*" value={form.city} onChange={e => set("city", e.target.value)}
+              onFocus={e => e.target.style.borderColor = "#16a34a"} onBlur={e => e.target.style.borderColor = errors.city ? "#ef4444" : "#e5e7eb"} />
+            {errors.city && <div style={errStyle}>{errors.city}</div>}
           </div>
 
           {/* House */}
@@ -557,7 +533,7 @@ const AddressCard = ({ addr, onEdit, onDelete, onSetDefault, deletingId, setting
   const typeIcon = addr.type === "Home" ? <HomeAddr /> : addr.type === "Work" ? <WorkAddr /> : <OtherAddr />;
   const isDeleting = deletingId === addr.id;
   const isSettingDef = settingDefaultId === addr.id;
-  const fullAddress = [addr.house, addr.road, addr.landmark, addr.city, addr.state, addr.pincode].filter(Boolean).join(", ");
+  const fullAddress = [addr.house, addr.road, addr.landmark, addr.city].filter(Boolean).join(", ");
   return (
     <div style={{ background: "#fff", border: `2px solid ${addr.isDefault ? "#16a34a" : "#f0f0f0"}`, borderRadius: 14, padding: "14px 16px", display: "flex", alignItems: "flex-start", gap: 12, position: "relative", boxShadow: addr.isDefault ? "0 4px 16px rgba(22,163,74,0.1)" : "0 2px 8px rgba(0,0,0,0.04)" }}>
       <div style={{ width: 44, height: 44, borderRadius: 10, background: addr.isDefault ? "#f0fdf4" : "#f9fafb", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: addr.isDefault ? "#16a34a" : "#9ca3af", border: `1.5px solid ${addr.isDefault ? "#bbf7d0" : "#f0f0f0"}` }}>
@@ -1120,7 +1096,7 @@ export default function UserDashboard() {
                             </div>
                             <div style={{ color: "#6b7280" }}>{defaultAddr.phone}{defaultAddr.altPhone ? `, ${defaultAddr.altPhone}` : ""}</div>
                             <div style={{ color: "#6b7280" }}>
-                              {[defaultAddr.house, defaultAddr.road, defaultAddr.landmark, defaultAddr.city, defaultAddr.state, defaultAddr.pincode].filter(Boolean).join(", ")}
+                              {[defaultAddr.house, defaultAddr.road, defaultAddr.landmark, defaultAddr.city].filter(Boolean).join(", ")}
                             </div>
                           </div>
                         )
@@ -1203,7 +1179,7 @@ export default function UserDashboard() {
                     <ProductCard
                       key={prod.id}
                       product={prod}
-                      onUnwish={(id) => setProducts(prev => prev.filter(p => p.id !== id))}
+                      onUnwish={(id) => setWishlistData(prev => ({ ...prev, products: (prev.products || []).filter(p => p.id !== id) }))}
                     />
                   ))}
                 </div>
