@@ -160,6 +160,12 @@ function AddressModal({ addresses, selectedId, onSelect, onClose, navigate }) {
 
 // ─── Success Screen ───────────────────────────────────────────────────────────
 function OrderSuccess({ order, onDone }) {
+  // ZIINA: payment label ke liye helper
+  const paymentLabel =
+    order?.paymentMethod === "Card" ? "Card"
+    : order?.paymentMethod === "Ziina" ? "Ziina"
+    : "Cash on Delivery";
+
   return (
     <div style={{
       minHeight: "100vh", background: "linear-gradient(135deg,#f0fdf4 0%,#f8faf8 100%)",
@@ -195,7 +201,7 @@ function OrderSuccess({ order, onDone }) {
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span style={{ fontSize: 13, color: "#6b7280" }}>Payment</span>
             <span style={{ fontSize: 13, fontWeight: 700, color: "#374151" }}>
-              {order?.paymentMethod === "Card" ? "Card" : "Cash on Delivery"}
+              {paymentLabel}
             </span>
           </div>
         </div>
@@ -689,9 +695,11 @@ export default function Checkout() {
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || null;
   const itemCount = cartItems.reduce((s, i) => s + (i.quantity || 1), 0);
   const stripeEnabled = gateways.some((g) => g.gatewayName === "Stripe");
+  const ziinaEnabled = gateways.some((g) => g.gatewayName === "Ziina"); // ZIINA
 
+  // ZIINA: Ziina ke liye pehle se intent nahi banta, isliye stripe jaisi check nahi chahiye
   const canPlace = !!selectedAddressId && cartItems.length > 0 &&
-    (paymentMethod === "COD" || !!stripeClientSecret);
+    (paymentMethod === "COD" || paymentMethod === "Ziina" || !!stripeClientSecret);
 
   // ── Coupon ─────────────────────────────────────────────────────────────────
   const handleCouponApply = async () => {
@@ -741,7 +749,7 @@ export default function Checkout() {
 
       const orderRes = await api.placeOrder({
         addressId: selectedAddressId,
-        paymentMethod: paymentMethod === "Card" ? "Card" : "COD",
+        paymentMethod, // ZIINA: "COD", "Card" ya "Ziina" jo bhi selected ho
         stripePaymentIntentId,
         note,
         couponCode: couponApplied?.couponCode || null,
@@ -749,6 +757,12 @@ export default function Checkout() {
       });
 
       if (orderRes.success) {
+        // ZIINA: redirect wala case, payment page par bhejें
+        if (orderRes.redirectUrl) {
+          window.location.href = orderRes.redirectUrl;
+          return;
+        }
+
         if (!isBuyNow) {
           window.dispatchEvent(new CustomEvent("cart-updated", { detail: { items: [] } }));
         }
@@ -1010,6 +1024,15 @@ export default function Checkout() {
                       label="Credit / Debit Card"
                     />
                   )}
+                  {/* ZIINA: Ziina button, sirf tab dikhe jab gateway active ho */}
+                  {ziinaEnabled && (
+                    <PayBtn
+                      active={paymentMethod === "Ziina"}
+                      onClick={() => setPaymentMethod("Ziina")}
+                      icon={<CreditCard size={18} color={paymentMethod === "Ziina" ? "#16a34a" : "#9ca3af"} />}
+                      label="Pay with Ziina (UAE)"
+                    />
+                  )}
                 </div>
 
                 {paymentMethod === "Card" && (
@@ -1034,6 +1057,13 @@ export default function Checkout() {
                       </Elements>
                     )}
                   </div>
+                )}
+
+                {/* ZIINA: redirect ki jankari */}
+                {paymentMethod === "Ziina" && (
+                  <p style={{ margin: "12px 0 0", fontSize: 13, color: "#6b7280", lineHeight: 1.6 }}>
+                    "Place Order" dabane ke baad aap Ziina ke secure payment page par bhej diye jayenge.
+                  </p>
                 )}
               </div>
 

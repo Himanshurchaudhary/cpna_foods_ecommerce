@@ -5,7 +5,7 @@ const {
     markPaymentSucceeded,
 } = require('../../services/checkoutService');
 
-const GATEWAY_NAMES = ['Stripe', 'Razorpay'];
+const GATEWAY_NAMES = ['Stripe', 'Razorpay', 'Ziina']; // ZIINA
 const MODES = ['Test', 'Live'];
 
 const toBool = (v) => v === true || v === 'true' || v === 1 || v === '1';
@@ -46,6 +46,13 @@ const parseInput = (body = {}) => {
 // Checks that keys match the mode (Test keys with Test mode, Live keys with Live mode).
 const validateKeys = ({ gatewayName, mode, secretKey, publishedKey }) => {
     const isLive = mode === 'Live';
+
+    // ZIINA: sirf access token (secretKey) chahiye, publishable key nahi hoti.
+    // Test/Live Ziina ke liye token se nahi, mode se decide hota hai.
+    if (gatewayName === 'Ziina') {
+        if (!secretKey) return 'Ziina access token is required';
+        return null;
+    }
 
     if (gatewayName === 'Stripe') {
         const secretPrefix = isLive ? 'sk_live_' : 'sk_test_';
@@ -88,7 +95,7 @@ exports.addPaymentSettings = async (req, res) => {
         const gatewayName = input.gatewayName;
 
         if (!GATEWAY_NAMES.includes(gatewayName)) {
-            return res.status(400).json({ success: false, message: 'Only Stripe and Razorpay are supported.' });
+            return res.status(400).json({ success: false, message: 'Only Stripe, Razorpay and Ziina are supported.' });
         }
 
         if (await PaymentSetting.findOne({ gatewayName })) {
@@ -102,7 +109,9 @@ exports.addPaymentSettings = async (req, res) => {
         if (!MODES.includes(mode)) {
             return res.status(400).json({ success: false, message: 'Mode must be Test or Live.' });
         }
-        if (!input.secretKey || !input.publishedKey) {
+
+        // ZIINA: publishedKey optional hai
+        if (!input.secretKey || (gatewayName !== 'Ziina' && !input.publishedKey)) {
             return res.status(400).json({ success: false, message: 'Secret key and published key are required.' });
         }
 
@@ -137,7 +146,7 @@ exports.updatePaymentSettings = async (req, res) => {
         const gatewayName = input.gatewayName;
 
         if (!GATEWAY_NAMES.includes(gatewayName)) {
-            return res.status(400).json({ success: false, message: 'Only Stripe and Razorpay are supported.' });
+            return res.status(400).json({ success: false, message: 'Only Stripe, Razorpay and Ziina are supported.' });
         }
 
         const existing = await PaymentSetting.findOne({ gatewayName });
@@ -150,7 +159,9 @@ exports.updatePaymentSettings = async (req, res) => {
         // Masked or empty secrets keep the stored value, so validate the merged result
         const secretKey = input.secretKey ?? existing?.secretKey;
         const publishedKey = input.publishedKey ?? existing?.publishedKey;
-        if (!secretKey || !publishedKey) {
+
+        // ZIINA: publishedKey optional hai
+        if (!secretKey || (gatewayName !== 'Ziina' && !publishedKey)) {
             return res.status(400).json({ success: false, message: 'Secret key and published key are required.' });
         }
 
@@ -195,7 +206,8 @@ exports.toggleGatewayStatus = async (req, res) => {
 
         const turningOn = !toBool(row.status);
         if (turningOn) {
-            if (!row.secretKey || !row.publishedKey) {
+            // ZIINA: publishedKey optional hai
+            if (!row.secretKey || (gatewayName !== 'Ziina' && !row.publishedKey)) {
                 return res.status(400).json({ success: false, message: `Add ${gatewayName} keys before enabling it.` });
             }
             const keyError = validateKeys(row);
@@ -223,7 +235,7 @@ exports.getActiveGateways = async (req, res) => {
             title: r.title,
             logo: r.logo,
             mode: r.mode,
-            publishedKey: r.publishedKey,
+            publishedKey: r.publishedKey ?? null, // ZIINA ke liye null hoga
         }));
         res.status(200).json({ success: true, gateways });
     } catch (error) {

@@ -9,6 +9,7 @@ const {
     getActiveGateways,
     createStripeIntent,
 } = require('../controllers/dependenceController/paymentSettingController');
+const { ziinaWebhook } = require('../controllers/Order/ziinaWebhook'); // ZIINA
 const { protect } = require('../middleware/authMiddleware');
 
 // Admin: manage gateways
@@ -22,5 +23,8 @@ router.get('/active', getActiveGateways);
 
 // User: card payment
 router.post('/stripe/intent', protect, createStripeIntent);
+
+// ZIINA: public webhook (Ziina ka server call karega, token nahi hota)
+router.post('/ziina-webhook', express.json(), ziinaWebhook);
 
 module.exports = router;

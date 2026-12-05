@@ -8,6 +8,8 @@ import LoginPage from './Admin/Pages/Login';
 import AdminLayout from './Components/AdminLayout';
 import CategoriesPage from './User/Pages/CategoriesPage';
 import SubCategoriesPage from "./User/Pages/SubCategoriesPage";
+import OrderSuccessPage from "./User/Pages/OrderSuccessPage";
+
 
 
 
@@ -388,6 +390,7 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/user/categories/:categoryId" element={<SubCategoriesPage />} />
         <Route path="/user/categories" element={<CategoriesPage />} />
+        <Route path="/order-success" element={<OrderSuccessPage />} />
 
 
         {/* /////////////////// driver /////////////////////////////////// */}

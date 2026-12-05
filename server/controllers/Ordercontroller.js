@@ -1,6 +1,8 @@
 const Order = require('../models/Order');
 const Cart = require('../models/User/Cart');
 const User = require('../models/User/User');
+const PaymentSetting = require('../models/dependence/PaymentSetting'); // ZIINA
+const ziina = require('../services/ziinaService');                     // ZIINA
 const sendSms = require('../utils/sendSms');
 const { orderPlacedEmail, orderStatusEmail, riderAssignedEmail, driverAssignedEmail } = require('../utils/emailTemplates');
 const sendNotification = require('../utils/sendNotification');
@@ -42,7 +44,7 @@ exports.placeOrder = async (req, res) => {
       productId = null,
     } = req.body;
 
-    if (!['COD', 'Card'].includes(paymentMethod)) {
+    if (!['COD', 'Card', 'Ziina'].includes(paymentMethod)) { // ZIINA
       return res.status(400).json({ success: false, message: 'Invalid payment method' });
     }
 
@@ -83,6 +85,15 @@ exports.placeOrder = async (req, res) => {
       paymentStatus = 'Paid';
     }
 
+    // ── 3b. ZIINA: gateway active hai ya nahi, order banane se pehle check ──
+    let ziinaCfg = null;
+    if (paymentMethod === 'Ziina') {
+      ziinaCfg = await PaymentSetting.findOne({ gatewayName: 'Ziina' });
+      if (!ziinaCfg || !ziinaCfg.status || !ziinaCfg.secretKey) {
+        return res.status(400).json({ success: false, message: 'Ziina is not available right now.' });
+      }
+    }
+
     // ── 4. Create order ───────────────────────────────────────────────────
     let order;
     try {
@@ -114,21 +125,58 @@ exports.placeOrder = async (req, res) => {
       throw err;
     }
 
-    // ── 5. Record coupon usage (for limitPerUser) ─────────────────────────
+    // ── 5. ZIINA: payment page ka link banayein ────────────────────────────
+    let redirectUrl = null;
+    if (paymentMethod === 'Ziina') {
+      try {
+        const pi = await ziina.createPaymentIntent({
+          token: ziinaCfg.secretKey,
+          test: ziinaCfg.mode !== 'Live',
+          amountAed: amount,
+          successUrl: `${process.env.FRONTEND_URL}/order-success?order=${order.id}`,
+          cancelUrl: `${process.env.FRONTEND_URL}/checkout?cancelled=1&order=${order.id}`,
+        });
+
+        await Order.findByIdAndUpdate(order.id, { ziinaPaymentIntentId: pi.id });
+        redirectUrl = pi.redirect_url;
+      } catch (err) {
+        console.error('[Ziina create intent]', err.details || err.message);
+        // Intent nahi bana, to order ko failed mark karein taaki admin ko pata rahe
+        await Order.findByIdAndUpdate(order.id, {
+          paymentStatus: 'Failed',
+          status: 'Cancelled',
+          cancelledAt: new Date().toISOString().slice(0, 19).replace('T', ' '),
+        });
+        return res.status(502).json({
+          success: false,
+          message: 'Payment page could not be opened. Please try again.',
+        });
+      }
+    }
+
+    // ── 6. Record coupon usage (for limitPerUser) ─────────────────────────
     if (couponCode && couponDiscount > 0) {
       await recordCouponUsage({ couponCode, userId: req.user.id, orderId: order.id });
     }
 
-    // ── 6. Clear cart (not for buy-now) ───────────────────────────────────
+    // ── 7. Clear cart (not for buy-now) ───────────────────────────────────
     const isBuyNow = !!buyNow && !!productId;
     if (!isBuyNow) {
       await Cart.clearByUser(req.user.id);
     }
 
-    // ── 7. Respond ────────────────────────────────────────────────────────
-    res.status(201).json({ success: true, message: 'Order placed successfully!', order });
+    // ── 8. Respond ────────────────────────────────────────────────────────
+    const savedOrder = await Order.findById(order.id);
+    res.status(201).json({
+      success: true,
+      message: redirectUrl ? 'Payment page par redirect ho rahe hain' : 'Order placed successfully!',
+      order: savedOrder,
+      ...(redirectUrl ? { redirectUrl } : {}),
+    });
 
-    // ── 8. Background notifications ───────────────────────────────────────
+    // ── 9. Background notifications ───────────────────────────────────────
+    // Note: Ziina ke case mein ye notification payment se pehle jayega.
+    // Baad mein ise webhook (paid hone par) mein shift kar sakte hain.
     fireAndForget(async () => {
       const { subject, html } = orderPlacedEmail(user.fullName, order.id, amount, paymentMethod);
       const message = `Hello ${user.name}! Order #${order.id} placed. Total: AED${amount}. – OrchardEngine`;
