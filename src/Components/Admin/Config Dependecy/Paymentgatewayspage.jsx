@@ -20,9 +20,11 @@ const apiFetch = async (path, options = {}) => {
 // Masked values from the server look like "sk_test_****abcd"
 const isMasked = (v) => !v || String(v).includes("****");
 
+// ZIINA: naya gateway add kiya
 const GATEWAYS = [
   { name: "Stripe" },
   { name: "Razorpay" },
+  { name: "Ziina" },
 ];
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
@@ -84,6 +86,16 @@ const GatewayLogo = ({ name, logoUrl }) => {
       </div>
     );
   }
+  // ZIINA: text logo
+  if (name === "Ziina") {
+    return (
+      <div className="flex items-center justify-center h-20">
+        <span style={{ fontFamily: "'Helvetica Neue', sans-serif", fontSize: 40, fontWeight: 800, color: "#9626ff", letterSpacing: -1 }}>
+          ZIINA
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="flex items-center justify-center h-20 gap-2">
       <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
@@ -98,19 +110,28 @@ const GatewayLogo = ({ name, logoUrl }) => {
 };
 
 // ── Fields per gateway ────────────────────────────────────────────────────────
-const getFields = (name) =>
-  name === "Stripe"
-    ? [
-        { key: "secretKey",     label: "Secret Key",            placeholder: "sk_test_...", required: true },
-        { key: "publishedKey",  label: "Published Key",         placeholder: "pk_test_...", required: true },
-        { key: "webhookSecret", label: "Webhook Signing Secret", placeholder: "whsec_... (optional, needed for webhooks)", required: false },
-        { key: "title",         label: "Payment Gateway Title", placeholder: "Stripe", required: true },
-      ]
-    : [
-        { key: "publishedKey", label: "Key",                   placeholder: "rzp_test_...",        required: true },
-        { key: "secretKey",    label: "Secret",                placeholder: "Your Razorpay secret", required: true },
-        { key: "title",        label: "Payment Gateway Title", placeholder: "Razorpay",            required: true },
-      ];
+const getFields = (name) => {
+  if (name === "Stripe") {
+    return [
+      { key: "secretKey",     label: "Secret Key",            placeholder: "sk_test_...", required: true },
+      { key: "publishedKey",  label: "Published Key",         placeholder: "pk_test_...", required: true },
+      { key: "webhookSecret", label: "Webhook Signing Secret", placeholder: "whsec_... (optional, needed for webhooks)", required: false },
+      { key: "title",         label: "Payment Gateway Title", placeholder: "Stripe", required: true },
+    ];
+  }
+  // ZIINA: sirf access token aur title chahiye, publishable key nahi hoti
+  if (name === "Ziina") {
+    return [
+      { key: "secretKey", label: "Access Token",          placeholder: "Ziina OAuth access token", required: true },
+      { key: "title",     label: "Payment Gateway Title", placeholder: "Ziina",                    required: true },
+    ];
+  }
+  return [
+    { key: "publishedKey", label: "Key",                   placeholder: "rzp_test_...",        required: true },
+    { key: "secretKey",    label: "Secret",                placeholder: "Your Razorpay secret", required: true },
+    { key: "title",        label: "Payment Gateway Title", placeholder: "Razorpay",            required: true },
+  ];
+};
 
 const INPUT_CLS =
   "w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-green-400 transition";
@@ -119,6 +140,7 @@ const INPUT_CLS =
 const GatewayCard = ({ gatewayMeta, initial, onSave }) => {
   const { name } = gatewayMeta;
   const fields = getFields(name);
+  const isZiina = name === "Ziina"; // ZIINA
 
   const buildForm = (src) => ({
     mode:          src?.mode          || "Test",
@@ -175,12 +197,14 @@ const GatewayCard = ({ gatewayMeta, initial, onSave }) => {
       fd.append("gatewayName", name);
       fd.append("status", String(form.status));
       fd.append("mode", form.mode);
-      fd.append("publishedKey", form.publishedKey);
       fd.append("title", form.title);
+
+      // ZIINA: publishedKey sirf Stripe/Razorpay ke liye bhejte hain
+      if (!isZiina) fd.append("publishedKey", form.publishedKey);
 
       // Masked secrets are not sent, so the stored value stays as it is
       if (!isMasked(form.secretKey)) fd.append("secretKey", form.secretKey);
-      if (!isMasked(form.webhookSecret)) fd.append("webhookSecret", form.webhookSecret);
+      if (!isZiina && !isMasked(form.webhookSecret)) fd.append("webhookSecret", form.webhookSecret);
       if (logoFile) fd.append("logo", logoFile);
 
       const data = await apiFetch("/update", { method: "POST", body: fd });
