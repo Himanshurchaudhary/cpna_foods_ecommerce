@@ -28,14 +28,15 @@ const buildWhere = (filters = {}) => {
 };
 
 const createPaymentSettingTable = async () => {
+    // ZIINA: ENUM mein Ziina add kiya, publishedKey NULL allowed (Ziina mein publishable key nahi hoti)
     await pool.query(`
         CREATE TABLE IF NOT EXISTS payment_settings (
             id            INT AUTO_INCREMENT PRIMARY KEY,
-            gatewayName   ENUM('Stripe', 'Razorpay') NOT NULL UNIQUE,
+            gatewayName   ENUM('Stripe', 'Razorpay', 'Ziina') NOT NULL UNIQUE,
             status        BOOLEAN DEFAULT false,
             mode          ENUM('Test', 'Live') DEFAULT 'Test',
             secretKey     VARCHAR(500) NOT NULL,
-            publishedKey  VARCHAR(500) NOT NULL,
+            publishedKey  VARCHAR(500) NULL,
             webhookSecret VARCHAR(500) NULL,
             title         VARCHAR(255) DEFAULT 'Online Payment',
             logo          VARCHAR(500),

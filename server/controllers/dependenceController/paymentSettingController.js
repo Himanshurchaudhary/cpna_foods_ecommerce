@@ -47,18 +47,18 @@ const parseInput = (body = {}) => {
 const validateKeys = ({ gatewayName, mode, secretKey, publishedKey }) => {
     const isLive = mode === 'Live';
 
-    // ZIINA: sirf access token (secretKey) chahiye, publishable key nahi hoti.
-    // Test/Live Ziina ke liye token se nahi, mode se decide hota hai.
+    // ZIINA: sirf access token chahiye
     if (gatewayName === 'Ziina') {
         if (!secretKey) return 'Ziina access token is required';
         return null;
     }
 
     if (gatewayName === 'Stripe') {
-        const secretPrefix = isLive ? 'sk_live_' : 'sk_test_';
+        // sk_ (standard) aur rk_ (restricted) dono allowed
+        const secretPattern = isLive ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
         const publishPrefix = isLive ? 'pk_live_' : 'pk_test_';
-        if (!secretKey?.startsWith(secretPrefix)) {
-            return `Stripe secret key must start with ${secretPrefix} in ${mode} mode`;
+        if (!secretPattern.test(secretKey || '')) {
+            return `Stripe secret key must start with ${isLive ? 'sk_live_ or rk_live_' : 'sk_test_ or rk_test_'} in ${mode} mode`;
         }
         if (!publishedKey?.startsWith(publishPrefix)) {
             return `Stripe published key must start with ${publishPrefix} in ${mode} mode`;

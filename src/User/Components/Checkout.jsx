@@ -1062,7 +1062,7 @@ export default function Checkout() {
                 {/* ZIINA: redirect ki jankari */}
                 {paymentMethod === "Ziina" && (
                   <p style={{ margin: "12px 0 0", fontSize: 13, color: "#6b7280", lineHeight: 1.6 }}>
-                    "Place Order" dabane ke baad aap Ziina ke secure payment page par bhej diye jayenge.
+                    "After clicking 'Place Order,' you will be redirected to Ziina's secure payment page."
                   </p>
                 )}
               </div>
