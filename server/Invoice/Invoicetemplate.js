@@ -18,8 +18,15 @@ function localImageToBase64(filePath) {
 
 function fmtDate(val) {
     if (!val) return "—";
-    return new Date(val).toLocaleDateString("en-IN", {
+    return new Date(val).toLocaleDateString("en-AE", {
         day: "2-digit", month: "long", year: "numeric",
+    });
+}
+
+/* ── Currency formatter (AED) ────────────────────────────────────────────── */
+function fmt(n) {
+    return "AED " + Number(n || 0).toLocaleString("en-AE", {
+        minimumFractionDigits: 2, maximumFractionDigits: 2,
     });
 }
 
@@ -42,12 +49,12 @@ function generateInvoiceHTML(order, opts = {}) {
         taxes    = [],   // ← active taxes array [ { taxName, percentage }, ... ]
     } = opts;
 
-    const logoSrc      = localImageToBase64(logoPath);
-    const addr         = order.shippingAddress || {};
-    const user         = order.user            || {};
-    const payStatus    = order.paymentStatus   || "Pending";
-    const payMethod    = order.paymentMethod   || "—";
-    const ps           = payStatusStyle(payStatus);
+    const logoSrc   = localImageToBase64(logoPath);
+    const addr      = order.shippingAddress || {};
+    const user      = order.user            || {};
+    const payStatus = order.paymentStatus   || "Pending";
+    const payMethod = order.paymentMethod   || "—";
+    const ps        = payStatusStyle(payStatus);
 
     /* ── Address ─────────────────────────────────────────────────────── */
     const addressParts = [
@@ -75,7 +82,7 @@ function generateInvoiceHTML(order, opts = {}) {
         const quantity  = Number(item.quantity || 0);
         const lineTotal = Number(item.total    || 0) || (price * quantity);
 
-  return `
+        return `
   <tr>
     <td class="center">${i + 1}.</td>
     <td>
@@ -88,10 +95,10 @@ function generateInvoiceHTML(order, opts = {}) {
         </div>
       </div>
     </td>
-    <td class="center">&#8377;${price.toFixed(0)}</td>
+    <td class="center nowrap">${fmt(price)}</td>
     <td class="center">${quantity}</td>
     <td class="center">${item.unit || "PCS"}</td>
-    <td class="right">&#8377;${lineTotal.toFixed(0)}</td>
+    <td class="right nowrap">${fmt(lineTotal)}</td>
   </tr>`;
     }).join("");
 
@@ -106,28 +113,28 @@ function generateInvoiceHTML(order, opts = {}) {
     const taxRows = taxes.length > 0
         ? taxes.map(t => {
             const pct    = Number(t.percentage || 0);
-            const amount = (subtotal * pct / 100).toFixed(0);
+            const amount = subtotal * pct / 100;
             return `
         <tr class="sub-row">
             <td>${t.taxName} (${pct.toFixed(1)}%)</td>
-            <td>&#8377;${amount}</td>
+            <td class="nowrap">${fmt(amount)}</td>
         </tr>`;
           }).join("")
         : `
         <tr class="sub-row">
             <td>Tax &amp; VAT</td>
-            <td>&#8377;${tax.toFixed(0)}</td>
+            <td class="nowrap">${fmt(tax)}</td>
         </tr>`;
 
     const extraRows = `
         ${couponDiscount > 0 ? `
         <tr class="sub-row">
             <td>Coupon Discount</td>
-            <td>- &#8377;${couponDiscount.toFixed(0)}</td>
+            <td class="nowrap">- ${fmt(couponDiscount)}</td>
         </tr>` : ""}
         <tr class="sub-row">
             <td>Delivery Charge</td>
-            <td>&#8377;${deliveryCharge.toFixed(0)}</td>
+            <td class="nowrap">${fmt(deliveryCharge)}</td>
         </tr>
         ${taxRows}`;
 
@@ -237,6 +244,7 @@ function generateInvoiceHTML(order, opts = {}) {
   }
   tbody td.center { text-align: center; }
   tbody td.right  { text-align: right; font-weight: bold; }
+  .nowrap { white-space: nowrap; }
 
   .item-cell { display: flex; align-items: flex-start; gap: 10px; }
   .item-img {
@@ -256,7 +264,7 @@ function generateInvoiceHTML(order, opts = {}) {
     display: flex; justify-content: flex-end;
     margin-top: 0; border-top: 1px solid #e0e0e0;
   }
-  .totals-table { width: 280px; border-collapse: collapse; }
+  .totals-table { width: 310px; border-collapse: collapse; }
   .totals-table td {
     padding: 7px 10px; font-size: 12.5px;
     font-family: "Arial", sans-serif; color: #333;
@@ -282,7 +290,7 @@ function generateInvoiceHTML(order, opts = {}) {
   <div class="header">
     <div class="logo-row">
       ${logoSrc ? `<img src="${logoSrc}" class="logo" alt="logo"/>` : ""}
-      <h1 class="shop-name">Orchard Engine</h1>
+      <h1 class="shop-name">${shopName}</h1>
     </div>
   </div>
 
@@ -335,10 +343,10 @@ function generateInvoiceHTML(order, opts = {}) {
       <tr>
         <th class="center" style="width:40px">Item</th>
         <th class="left">Item Name</th>
-        <th class="center" style="width:60px">Rate</th>
+        <th class="center" style="width:100px">Rate</th>
         <th class="center" style="width:70px">Quantity</th>
         <th class="center" style="width:50px">Unit</th>
-        <th class="right"  style="width:70px">Price</th>
+        <th class="right"  style="width:110px">Price</th>
       </tr>
     </thead>
     <tbody>
@@ -351,12 +359,12 @@ function generateInvoiceHTML(order, opts = {}) {
     <table class="totals-table">
       <tr>
         <td>Sub Total</td>
-        <td>&#8377;${subtotal.toFixed(0)}</td>
+        <td class="nowrap">${fmt(subtotal)}</td>
       </tr>
       ${extraRows}
       <tr class="total-row">
         <td>Total Amount</td>
-        <td>&#8377;${total.toFixed(0)}</td>
+        <td class="nowrap">${fmt(total)}</td>
       </tr>
     </table>
   </div>

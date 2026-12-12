@@ -12,18 +12,21 @@ function localImageToBase64(filePath) {
   } catch { return null; }
 }
 
+/* ── Currency formatter (AED) ────────────────────────────────────────────── */
 function fmt(n) {
-  return "AED" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return "AED " + Number(n || 0).toLocaleString("en-AE", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  });
 }
 
 function fmtDate(d) {
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+  return new Date(d).toLocaleDateString("en-AE", { day: "2-digit", month: "long", year: "numeric" });
 }
 
 function fmtDateTime(d) {
   if (!d) return "—";
-  return new Date(d).toLocaleString("en-IN", {
+  return new Date(d).toLocaleString("en-AE", {
     day: "2-digit", month: "short", year: "numeric",
     hour: "2-digit", minute: "2-digit", hour12: true,
   });
@@ -57,8 +60,8 @@ function orderStatusStyle(status) {
 function generatePaymentReceiptHTML(order, logoPath, taxes = []) {
   const logoBase64 = localImageToBase64(logoPath);
   const logoTag    = logoBase64
-    ? `<img src="${logoBase64}" alt="Orchard Engine" class="logo-img" />`
-    : `<span class="logo-text">Orchard Engine</span>`;
+    ? `<img src="${logoBase64}" alt="Cpna Foods" class="logo-img" />`
+    : `<span class="logo-text">Cpna Foods</span>`;
 
   const addr      = order.shippingAddress || {};
   const addrParts = [addr.house, addr.road, addr.landmark, addr.city, addr.state, addr.pincode].filter(Boolean);
@@ -86,8 +89,8 @@ function generatePaymentReceiptHTML(order, logoPath, taxes = []) {
         ${item.variantLabel ? `<span style="display:inline-block;margin-left:6px;font-size:9px;font-weight:700;color:#166534;background:#f0fdf4;border:1px solid #86efac;padding:1px 6px;border-radius:4px">${item.variantLabel}</span>` : ""}
       </td>
       <td class="td-center">${item.quantity}</td>
-      <td class="td-right">${fmt(item.price)}</td>
-      <td class="td-right td-bold">${fmt(item.total)}</td>
+      <td class="td-right nowrap">${fmt(item.price)}</td>
+      <td class="td-right td-bold nowrap">${fmt(item.total)}</td>
     </tr>
   `).join("");
 
@@ -97,30 +100,30 @@ function generatePaymentReceiptHTML(order, logoPath, taxes = []) {
         Coupon Discount
         ${order.couponCode ? `<span class="coupon-tag">${order.couponCode}</span>` : ""}
       </td>
-      <td class="sum-val red">−${fmt(order.couponDiscount)}</td>
+      <td class="sum-val red nowrap">− ${fmt(order.couponDiscount)}</td>
     </tr>` : "";
 
   const discountRow = Number(order.discount) > 0 ? `
     <tr>
       <td class="sum-label">Discount</td>
-      <td class="sum-val red">−${fmt(order.discount)}</td>
+      <td class="sum-val red nowrap">− ${fmt(order.discount)}</td>
     </tr>` : "";
 
-  // ── Tax rows: per-tax breakdown or fallback to order.tax ──
+  /* ── Tax rows: per-tax breakdown or fallback to order.tax ── */
   const taxRows = taxes.length > 0
     ? taxes.map(t => {
         const pct    = Number(t.percentage || 0);
-        const amount = (subtotal * pct / 100);
+        const amount = subtotal * pct / 100;
         return `
     <tr>
       <td class="sum-label">${t.taxName} (${pct.toFixed(1)}%)</td>
-      <td class="sum-val">${fmt(amount)}</td>
+      <td class="sum-val nowrap">${fmt(amount)}</td>
     </tr>`;
       }).join("")
     : Number(order.tax) > 0
       ? `<tr>
-           <td class="sum-label">Tax / GST</td>
-           <td class="sum-val">${fmt(order.tax)}</td>
+           <td class="sum-label">Tax / VAT</td>
+           <td class="sum-val nowrap">${fmt(order.tax)}</td>
          </tr>`
       : "";
 
@@ -207,8 +210,8 @@ function generatePaymentReceiptHTML(order, logoPath, taxes = []) {
   .amt-box-paid { background: #f0fdf4; border-color: #86efac; }
   .amt-box-due  { background: #fffbeb; border-color: #fcd34d; }
   .amt-label    { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: #64748b; margin-bottom: 4px; }
-  .amt-value      { font-size: 20px; font-weight: 700; color: #166534; }
-  .amt-value-due  { font-size: 20px; font-weight: 700; color: #92400e; }
+  .amt-value      { font-size: 20px; font-weight: 700; color: #166534; white-space: nowrap; }
+  .amt-value-due  { font-size: 20px; font-weight: 700; color: #92400e; white-space: nowrap; }
 
   /* ── Section title ── */
   .sec-title {
@@ -296,13 +299,14 @@ function generatePaymentReceiptHTML(order, logoPath, taxes = []) {
   .td-center { text-align: center; }
   .td-right  { text-align: right; }
   .td-bold   { text-align: right; font-weight: 600; color: #1a5f2a; }
+  .nowrap    { white-space: nowrap; }
 
   /* ── Summary ── */
   .summary-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }
-  .summary-table { width: 240px; }
+  .summary-table { width: 270px; }
   .summary-table table { border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
   .sum-label { padding: 7px 12px; font-size: 12px; color: #64748b; text-align: left; border-bottom: 1px solid #f1f5f9; }
-  .sum-val   { padding: 7px 12px; font-size: 12px; font-weight: 600; color: #1e293b; text-align: right; border-bottom: 1px solid #f1f5f9; }
+  .sum-val   { padding: 7px 12px; font-size: 12px; font-weight: 600; color: #1e293b; text-align: right; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
   .sum-label.red, .sum-val.red { color: #dc2626; }
   .coupon-tag {
     display: inline-block;
@@ -330,6 +334,7 @@ function generatePaymentReceiptHTML(order, logoPath, taxes = []) {
     color: #fff;
     background: #1a5f2a;
     text-align: right;
+    white-space: nowrap;
   }
 
   /* ── Footer ── */
@@ -459,9 +464,9 @@ function generatePaymentReceiptHTML(order, logoPath, taxes = []) {
           <tr>
             <th class="th-c" style="width:34px">#</th>
             <th class="th-l">Item</th>
-            <th class="th-c" style="width:60px">Qty</th>
-            <th class="th-r" style="width:90px">Price</th>
-            <th class="th-r" style="width:90px">Total</th>
+            <th class="th-c" style="width:50px">Qty</th>
+            <th class="th-r" style="width:120px">Price</th>
+            <th class="th-r" style="width:120px">Total</th>
           </tr>
         </thead>
         <tbody>
@@ -476,13 +481,13 @@ function generatePaymentReceiptHTML(order, logoPath, taxes = []) {
         <table>
           <tr>
             <td class="sum-label">Subtotal</td>
-            <td class="sum-val">${fmt(order.subtotal)}</td>
+            <td class="sum-val nowrap">${fmt(order.subtotal)}</td>
           </tr>
           ${discountRow}
           ${couponRow}
           <tr>
             <td class="sum-label">Shipping</td>
-            <td class="sum-val">${fmt(order.shippingCharge)}</td>
+            <td class="sum-val nowrap">${fmt(order.shippingCharge)}</td>
           </tr>
           ${taxRows}
           <tr>
@@ -498,11 +503,11 @@ function generatePaymentReceiptHTML(order, logoPath, taxes = []) {
   <!-- FOOTER -->
   <div class="footer">
     <div class="footer-left">
-      <div class="footer-brand">Orchard Engine</div>
+      <div class="footer-brand">Cpna Foods</div>
       <div>Thank you for shopping with us!</div>
     </div>
     <div class="footer-right">
-      <div><a class="footer-link">support@theorchardengine.com</a></div>
+      <div><a class="footer-link">support@cpnafoods.com</a></div>
       <div style="margin-top:3px">Generated: ${fmtDateTime(new Date())}</div>
       <div style="margin-top:2px">Computer-generated receipt · No signature required</div>
     </div>

@@ -36,7 +36,7 @@ function fmtDate(val) {
 }
 
 function fmt(n) {
-    return "Rs." + Number(n || 0).toLocaleString("en-IN", {
+    return "AED " + Number(n || 0).toLocaleString("en-AE", {
         minimumFractionDigits: 2, maximumFractionDigits: 2,
     });
 }
@@ -51,7 +51,7 @@ function payStatusColor(status) {
 async function generateInvoicePDF(order, opts = {}) {
     const {
         logoPath = "https://res.cloudinary.com/dweyshxeh/image/upload/v1786428578/User_app_logo_1_bfltue.webp",
-        shopName = "Orchard Engine",
+        shopName = "CPNA FOODS",
     } = opts;
 
     const taxes      = await Tax.find({ isActive: true });

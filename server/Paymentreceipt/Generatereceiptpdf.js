@@ -28,20 +28,21 @@ function localImageToBase64(filePath) {
     } catch { return null; }
 }
 
+/* ── Currency formatter (AED) ──────────────────────────────────────────────── */
 function fmt(n) {
-    return "Rs." + Number(n || 0).toLocaleString("en-IN", {
+    return "AED " + Number(n || 0).toLocaleString("en-AE", {
         minimumFractionDigits: 2, maximumFractionDigits: 2,
     });
 }
 
 function fmtDate(d) {
     if (!d) return "—";
-    return new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+    return new Date(d).toLocaleDateString("en-AE", { day: "2-digit", month: "long", year: "numeric" });
 }
 
 function fmtDateTime(d) {
     if (!d) return "—";
-    return new Date(d).toLocaleString("en-IN", {
+    return new Date(d).toLocaleString("en-AE", {
         day: "2-digit", month: "short", year: "numeric",
         hour: "2-digit", minute: "2-digit", hour12: true,
     });
@@ -85,55 +86,55 @@ async function generateReceiptPDF(order, logoPath) {
 
     /* Item rows */
     const itemRows = (order.items || []).map((item, i) => [
-    { text: String(i + 1), alignment: "center", fontSize: 10, color: "#94a3b8" },
-    {
-        stack: [
-            { text: item.name || "—", fontSize: 10, bold: true },
-            ...(item.variantLabel ? [{
-                text: item.variantLabel,
-                fontSize: 8, color: "#166534",
-                background: "#f0fdf4",
-                margin: [0, 2, 0, 0],
-            }] : []),
-        ]
-    },
-    { text: String(item.quantity), alignment: "center", fontSize: 10 },
-    { text: fmt(item.price), alignment: "right", fontSize: 10 },
-    { text: fmt(item.total), alignment: "right", fontSize: 10, bold: true, color: GREEN },
-]);
+        { text: String(i + 1), alignment: "center", fontSize: 10, color: "#94a3b8" },
+        {
+            stack: [
+                { text: item.name || "—", fontSize: 10, bold: true },
+                ...(item.variantLabel ? [{
+                    text: item.variantLabel,
+                    fontSize: 8, color: "#166534",
+                    background: "#f0fdf4",
+                    margin: [0, 2, 0, 0],
+                }] : []),
+            ]
+        },
+        { text: String(item.quantity), alignment: "center", fontSize: 10 },
+        { text: fmt(item.price), alignment: "right", fontSize: 10, noWrap: true },
+        { text: fmt(item.total), alignment: "right", fontSize: 10, bold: true, color: GREEN, noWrap: true },
+    ]);
 
     /* Summary rows */
     const summaryRows = [
-        [{ text: "Subtotal", fontSize: 11 }, { text: fmt(order.subtotal), alignment: "right", fontSize: 11 }],
+        [{ text: "Subtotal", fontSize: 11 }, { text: fmt(order.subtotal), alignment: "right", fontSize: 11, noWrap: true }],
     ];
     if (Number(order.discount) > 0) {
         summaryRows.push([
             { text: "Discount", fontSize: 10, color: "#666" },
-            { text: "− " + fmt(order.discount), alignment: "right", fontSize: 10, color: "#dc2626" },
+            { text: "− " + fmt(order.discount), alignment: "right", fontSize: 10, color: "#dc2626", noWrap: true },
         ]);
     }
     if (Number(order.couponDiscount) > 0) {
         summaryRows.push([
             { text: order.couponCode ? `Coupon (${order.couponCode})` : "Coupon Discount", fontSize: 10, color: "#dc2626" },
-            { text: "− " + fmt(order.couponDiscount), alignment: "right", fontSize: 10, color: "#dc2626" },
+            { text: "− " + fmt(order.couponDiscount), alignment: "right", fontSize: 10, color: "#dc2626", noWrap: true },
         ]);
     }
     summaryRows.push([
         { text: "Shipping", fontSize: 10, color: "#666" },
-        { text: fmt(order.shippingCharge), alignment: "right", fontSize: 10 },
+        { text: fmt(order.shippingCharge), alignment: "right", fontSize: 10, noWrap: true },
     ]);
     if (taxes.length > 0) {
         taxes.forEach(t => {
             const pct = Number(t.percentage || 0);
             summaryRows.push([
                 { text: `${t.taxName} (${pct.toFixed(1)}%)`, fontSize: 10, color: "#666" },
-                { text: fmt(subtotal * pct / 100), alignment: "right", fontSize: 10 },
+                { text: fmt(subtotal * pct / 100), alignment: "right", fontSize: 10, noWrap: true },
             ]);
         });
     } else if (Number(order.tax) > 0) {
         summaryRows.push([
-            { text: "Tax / GST", fontSize: 10, color: "#666" },
-            { text: fmt(order.tax), alignment: "right", fontSize: 10 },
+            { text: "Tax / VAT", fontSize: 10, color: "#666" },
+            { text: fmt(order.tax), alignment: "right", fontSize: 10, noWrap: true },
         ]);
     }
 
@@ -153,7 +154,7 @@ async function generateReceiptPDF(order, logoPath) {
                         columns: [
                             logoBase64
                                 ? { image: logoBase64, width: 44, height: 44 }
-                                : { text: "Orchard Engine", fontSize: 18, bold: true, color: "#fff", margin: [0, 10, 0, 0] },
+                                : { text: "Cpna Foods", fontSize: 18, bold: true, color: "#fff", margin: [0, 10, 0, 0] },
                             { text: "", width: "*" },
                             {
                                 stack: [
@@ -196,12 +197,12 @@ async function generateReceiptPDF(order, logoPath) {
             {
                 columns: [
                     {
-                        table: { widths: ["*"], body: [[{ stack: [{ text: "PAID AMOUNT", fontSize: 9, bold: true, color: "#64748b", alignment: "center" }, { text: fmt(paidAmount), fontSize: 20, bold: true, color: GREEN, alignment: "center", margin: [0, 4, 0, 0] }], fillColor: "#f0fdf4", margin: [12, 12, 12, 12] }]] },
+                        table: { widths: ["*"], body: [[{ stack: [{ text: "PAID AMOUNT", fontSize: 9, bold: true, color: "#64748b", alignment: "center" }, { text: fmt(paidAmount), fontSize: 20, bold: true, color: GREEN, alignment: "center", margin: [0, 4, 0, 0], noWrap: true }], fillColor: "#f0fdf4", margin: [12, 12, 12, 12] }]] },
                         layout: { hLineColor: () => "#86efac", vLineColor: () => "#86efac" },
                         margin: [0, 0, 6, 0],
                     },
                     {
-                        table: { widths: ["*"], body: [[{ stack: [{ text: "DUE AMOUNT", fontSize: 9, bold: true, color: "#64748b", alignment: "center" }, { text: fmt(dueAmount), fontSize: 20, bold: true, color: "#92400e", alignment: "center", margin: [0, 4, 0, 0] }], fillColor: "#fffbeb", margin: [12, 12, 12, 12] }]] },
+                        table: { widths: ["*"], body: [[{ stack: [{ text: "DUE AMOUNT", fontSize: 9, bold: true, color: "#64748b", alignment: "center" }, { text: fmt(dueAmount), fontSize: 20, bold: true, color: "#92400e", alignment: "center", margin: [0, 4, 0, 0], noWrap: true }], fillColor: "#fffbeb", margin: [12, 12, 12, 12] }]] },
                         layout: { hLineColor: () => "#fcd34d", vLineColor: () => "#fcd34d" },
                         margin: [6, 0, 0, 0],
                     },
@@ -287,7 +288,7 @@ async function generateReceiptPDF(order, logoPath) {
             {
                 table: {
                     headerRows: 1,
-                    widths: [28, "*", 50, 80, 80],
+                    widths: [28, "*", 45, 100, 100],
                     body: [
                         [
                             { text: "#",     alignment: "center", color: "#fff", fontSize: 9, bold: true, margin: [0, 6, 0, 6] },
@@ -322,14 +323,14 @@ async function generateReceiptPDF(order, logoPath) {
                 columns: [
                     { text: "", width: "*" },
                     {
-                        width: 220,
+                        width: 240,
                         table: {
                             widths: ["*", "auto"],
                             body: [
                                 ...summaryRows.map(row => row.map(cell => ({ ...cell, margin: [8, 6, 8, 6] }))),
                                 [
                                     { text: "Grand Total", fontSize: 13, bold: true, color: "#fff", fillColor: GREEN, margin: [8, 8, 8, 8] },
-                                    { text: fmt(order.total), fontSize: 13, bold: true, color: "#fff", fillColor: GREEN, alignment: "right", margin: [8, 8, 8, 8] },
+                                    { text: fmt(order.total), fontSize: 13, bold: true, color: "#fff", fillColor: GREEN, alignment: "right", margin: [8, 8, 8, 8], noWrap: true },
                                 ],
                             ],
                         },
@@ -345,8 +346,8 @@ async function generateReceiptPDF(order, logoPath) {
                     widths: ["*"],
                     body: [[{
                         columns: [
-                            { stack: [{ text: "Orchard Engine", bold: true, fontSize: 11, color: GREEN }, { text: "Thank you for shopping with us!", fontSize: 10, color: "#64748b", margin: [0, 2, 0, 0] }] },
-                            { stack: [{ text: "support@theorchardengine.com", fontSize: 10, color: GREEN, alignment: "right" }, { text: "Generated: " + fmtDateTime(new Date()), fontSize: 9, color: "#94a3b8", alignment: "right", margin: [0, 2, 0, 0] }, { text: "Computer-generated receipt · No signature required", fontSize: 9, color: "#94a3b8", alignment: "right" }] },
+                            { stack: [{ text: "Cpna Foods", bold: true, fontSize: 11, color: GREEN }, { text: "Thank you for shopping with us!", fontSize: 10, color: "#64748b", margin: [0, 2, 0, 0] }] },
+                            { stack: [{ text: "support@cpnafoods.com", fontSize: 10, color: GREEN, alignment: "right" }, { text: "Generated: " + fmtDateTime(new Date()), fontSize: 9, color: "#94a3b8", alignment: "right", margin: [0, 2, 0, 0] }, { text: "Computer-generated receipt · No signature required", fontSize: 9, color: "#94a3b8", alignment: "right" }] },
                         ],
                         fillColor: LGREY,
                         margin: [16, 12, 16, 12],
