@@ -1482,10 +1482,18 @@ export default function HomePage() {
 
     <>
       <Helmet>
-        <title>CPNA Food Stuff — Fresh Groceries Delivered to Your Door</title>
-        <meta name="description" content="Order fresh fruits, vegetables, dairy, and daily essentials online at CPNA Food Stuff. Fast delivery, best prices, and 100% freshness guaranteed. Shop now at shop.cpnafoods.com." />
-        <link rel="canonical" href="https://shop.cpnafoods.com" />
-      </Helmet>
+  <title>Home Delivery Fruits &amp; Vegetables in Dubai | Indian, Pakistani &amp; Imported - CPNA Foods</title>
+  <meta
+    name="description"
+    content="Order fresh fruits and vegetables home delivery across Dubai, UAE. Direct Indian, Pakistani, and imported produce from Al Aweer Market. Shop online or via the CPNA Foods app."
+  />
+  <link rel="canonical" href="https://www.cpnafoods.shop/" />
+  <meta property="og:title" content="Home Delivery Fruits & Vegetables in Dubai | CPNA Foods UAE" />
+  <meta property="og:description" content="Fresh Indian, Pakistani, and imported fruits & vegetables delivered across Dubai, UAE." />
+  <meta property="og:url" content="https://www.cpnafoods.shop/" />
+  <meta property="og:type" content="website" />
+</Helmet>
+
 
       <style>{`
         * { box-sizing: border-box; }

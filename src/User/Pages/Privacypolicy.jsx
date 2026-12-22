@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 
 const BRAND = "CPNA Food Stuff";
 const PHONE_DISPLAY = "+971 56 957 5751";
 const PHONE_TEL = "+971569575751";
 const WHATSAPP = "https://wa.me/971569575751";
 const EMAIL = "Cpnafoodstuff@gmail.com";
-const WEBSITE = "https://shop.cpnafoods.com";
+const WEBSITE = "https://www.cpnafoods.shop";
+const PAGE_URL = `${WEBSITE}/user/privacy`;
 const ADDRESS = "Al Aweer Vegetables & Fruits Market, Dubai, United Arab Emirates";
 
 const sections = [
@@ -160,16 +162,52 @@ const sections = [
   },
 ];
 
+const relatedLinks = [
+  { to: "/user/deleteaccount", label: "Delete Account" },
+  { to: "/user/about", label: "About Us" },
+  { to: "/fruits-home-delivery-dubai", label: "Fruits Delivery Dubai" },
+  { to: "/vegetables-home-delivery-dubai", label: "Vegetables Delivery Dubai" },
+];
+
 export default function PrivacyPolicy() {
-  const [activeSection, setActiveSection] = useState(null);
+  const [activeSection, setActiveSection] = useState("information");
+
+  const title = `Privacy Policy - ${BRAND} | Fruits & Vegetables Importer in Dubai, UAE`;
+  const description =
+    "Read the Privacy Policy of CPNA Food Stuff, fruits & vegetables importer and online delivery service at Al Aweer Market, Dubai, UAE.";
+
+  const schemaGraph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${WEBSITE}/` },
+          { "@type": "ListItem", position: 2, name: "Privacy Policy", item: PAGE_URL },
+        ],
+      },
+      {
+        "@type": "WebPage",
+        name: title,
+        description,
+        url: PAGE_URL,
+      },
+    ],
+  };
 
   return (
     <>
       <Helmet>
-        <title>Privacy Policy - CPNA Food Stuff | Your Data is Safe With Us</title>
-        <meta name="description" content="Read the Privacy Policy of CPNA Food Stuff, fruits & vegetables importer in the UAE." />
-        <link rel="canonical" href={`${WEBSITE}/privacy`} />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={PAGE_URL} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={PAGE_URL} />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify(schemaGraph)}</script>
       </Helmet>
+
       <div className="min-h-screen bg-[#FAFAF7] font-sans">
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
@@ -298,7 +336,7 @@ export default function PrivacyPolicy() {
           </div>
           <div className="relative z-10 max-w-4xl mx-auto text-center">
             <span className="badge inline-block px-4 py-1.5 rounded-full mb-6">
-              🥭 {BRAND} — Fresh Fruits & Vegetables
+              🥭 {BRAND} — Fresh Fruits &amp; Vegetables
             </span>
             <h1
               className="mb-4"
@@ -311,8 +349,7 @@ export default function PrivacyPolicy() {
                 color: "#ffffff",
               }}
             >
-              Privacy{" "}
-              <span style={{ color: "#facc15" }}>Policy</span>
+              Privacy <span style={{ color: "#facc15" }}>Policy</span>
             </h1>
             <p
               className="max-w-xl mx-auto"
@@ -331,7 +368,6 @@ export default function PrivacyPolicy() {
         {/* Main Content */}
         <div className="max-w-5xl mx-auto px-4 py-12">
           <div className="flex flex-col lg:flex-row gap-10">
-
             {/* Sidebar TOC */}
             <aside className="lg:w-56 shrink-0">
               <div className="sticky top-8">
@@ -349,7 +385,7 @@ export default function PrivacyPolicy() {
                       className="toc-link"
                       onClick={(e) => {
                         e.preventDefault();
-                        setActiveSection(activeSection === s.id ? null : s.id);
+                        setActiveSection(s.id);
                         document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
                       }}
                     >
@@ -390,89 +426,101 @@ export default function PrivacyPolicy() {
                   className="text-gray-600"
                   style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.97rem", lineHeight: 1.8 }}
                 >
-                  This Privacy Policy explains how <strong className="text-[#1a4731]">{BRAND}</strong> ("we", "our", or "us") collects,
-                  uses, shares, and protects information obtained from users ("you") of our website and services.
+                  This Privacy Policy explains how <strong className="text-[#1a4731]">{BRAND}</strong> (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) collects,
+                  uses, shares, and protects information obtained from users (&quot;you&quot;) of our website and services.
                   By using our website or doing business with us, you agree to the practices described in this policy.
                   This policy applies to all fruits and vegetables import and supply services offered by {BRAND} in the United Arab Emirates.
                 </p>
               </div>
 
               {/* Accordion Sections */}
-              {sections.map((section, idx) => (
-                <div
-                  key={section.id}
-                  id={section.id}
-                  className={`section-card bg-white rounded-2xl border overflow-hidden ${
-                    activeSection === section.id ? "active border-[#2d6a4f]" : "border-gray-100"
-                  }`}
-                  onClick={() =>
-                    setActiveSection(activeSection === section.id ? null : section.id)
-                  }
-                >
-                  {/* Header */}
-                  <div className="flex items-center justify-between px-6 py-5">
-                    <div className="flex items-center gap-3">
-                      <span className="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center text-lg shrink-0">
-                        {section.icon}
-                      </span>
-                      <h2
-                        className="text-gray-900"
+              {sections.map((section, idx) => {
+                const isOpen = activeSection === section.id;
+                return (
+                  <div
+                    key={section.id}
+                    id={section.id}
+                    className={`section-card bg-white rounded-2xl border overflow-hidden ${
+                      isOpen ? "active border-[#2d6a4f]" : "border-gray-100"
+                    }`}
+                    onClick={() => setActiveSection(isOpen ? null : section.id)}
+                  >
+                    <div className="flex items-center justify-between px-6 py-5">
+                      <div className="flex items-center gap-3">
+                        <span className="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center text-lg shrink-0">
+                          {section.icon}
+                        </span>
+                        <h2
+                          className="text-gray-900"
+                          style={{
+                            fontFamily: "'Playfair Display', serif",
+                            fontSize: "1.1rem",
+                            fontWeight: 700,
+                          }}
+                        >
+                          {idx + 1}. {section.title}
+                        </h2>
+                      </div>
+                      <span
+                        className="text-[#2d6a4f] text-xl transition-transform duration-200"
                         style={{
-                          fontFamily: "'Playfair Display', serif",
-                          fontSize: "1.1rem",
-                          fontWeight: 700,
+                          transform: isOpen ? "rotate(45deg)" : "rotate(0deg)",
+                          display: "inline-block",
                         }}
                       >
-                        {idx + 1}. {section.title}
-                      </h2>
+                        +
+                      </span>
                     </div>
-                    <span
-                      className="text-[#2d6a4f] text-xl transition-transform duration-200"
-                      style={{
-                        transform: activeSection === section.id ? "rotate(45deg)" : "rotate(0deg)",
-                        display: "inline-block",
-                      }}
-                    >
-                      +
-                    </span>
-                  </div>
 
-                  {/* Expanded Content */}
-                  {activeSection === section.id && (
-                    <div className="content-reveal px-6 pb-6">
-                      <div className="divider h-px mb-5" />
-                      <div className="flex flex-col gap-4">
-                        {section.content.map((item, i) => (
-                          <div key={i}>
-                            <h3
-                              className="text-[#1a4731] mb-1"
-                              style={{
-                                fontFamily: "'DM Sans', sans-serif",
-                                fontWeight: 600,
-                                fontSize: "0.9rem",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.05em",
-                              }}
-                            >
-                              {item.subtitle}
-                            </h3>
-                            <p
-                              className="text-gray-600"
-                              style={{
-                                fontFamily: "'DM Sans', sans-serif",
-                                fontSize: "0.95rem",
-                                lineHeight: 1.75,
-                              }}
-                            >
-                              {item.text}
-                            </p>
-                          </div>
-                        ))}
+                    {isOpen && (
+                      <div className="content-reveal px-6 pb-6">
+                        <div className="divider h-px mb-5" />
+                        <div className="flex flex-col gap-4">
+                          {section.content.map((item, i) => (
+                            <div key={i}>
+                              <h3
+                                className="text-[#1a4731] mb-1"
+                                style={{
+                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontWeight: 600,
+                                  fontSize: "0.9rem",
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.05em",
+                                }}
+                              >
+                                {item.subtitle}
+                              </h3>
+                              <p
+                                className="text-gray-600"
+                                style={{
+                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontSize: "0.95rem",
+                                  lineHeight: 1.75,
+                                }}
+                              >
+                                {item.text}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              ))}
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Internal Links */}
+              <div className="bg-white rounded-2xl border border-gray-100 p-5 flex flex-wrap gap-2">
+                {relatedLinks.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className="text-xs font-semibold bg-green-50 text-green-700 border border-green-200 px-3.5 py-1.5 rounded-full hover:bg-green-100"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
 
               {/* Contact Box */}
               <div className="contact-box rounded-2xl p-8 text-white mt-2">
@@ -485,8 +533,7 @@ export default function PrivacyPolicy() {
                     style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "1.6rem", fontWeight: 800, lineHeight: 1.2 }}
                     className="mb-2"
                   >
-                    Have questions or{" "}
-                    <span style={{ color: "#facc15" }}>concerns?</span>
+                    Have questions or <span style={{ color: "#facc15" }}>concerns?</span>
                   </h2>
                   <p
                     style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.95rem", lineHeight: 1.7, color: "rgba(255,255,255,0.85)" }}
@@ -522,13 +569,11 @@ export default function PrivacyPolicy() {
                       💬 WhatsApp
                     </a>
                   </div>
-                  {/* Address */}
                   <p className="mt-5 text-xs" style={{ color: "rgba(255,255,255,0.6)", fontFamily: "'DM Sans', sans-serif" }}>
                     📍 {ADDRESS}
                   </p>
                 </div>
               </div>
-
             </div>
           </div>
         </div>

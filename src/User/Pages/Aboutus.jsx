@@ -1,17 +1,19 @@
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 
 const BRAND = "CPNA Food Stuff";
 const PHONE_DISPLAY = "+971 56 957 5751";
 const PHONE_TEL = "+971569575751";
 const WHATSAPP = "https://wa.me/971569575751";
 const EMAIL = "Cpnafoodstuff@gmail.com";
-const WEBSITE = "https://shop.cpnafoods.com";
+const WEBSITE = "https://www.cpnafoods.shop";
+const PAGE_URL = `${WEBSITE}/user/about`;
 const ADDRESS_LINE1 = "Al Aweer Vegetables & Fruits Market";
 const ADDRESS_LINE2 = "Dubai, United Arab Emirates";
 
 const highlights = [
-  { value: "India → UAE", label: "Direct Import" },
+  { value: "India & Global", label: "Direct Import" },
   { value: "Air + Container", label: "Shipment Modes" },
   { value: "Fresh Produce", label: "Fruits & Vegetables" },
   { value: "Always Open", label: "Reach Us Anytime" },
@@ -21,7 +23,7 @@ const values = [
   {
     icon: "🍎",
     title: "Fresh",
-    desc: "Fruits and vegetables imported from India, with air shipment for quick delivery so produce reaches the UAE market fresh.",
+    desc: "Fruits and vegetables imported to the UAE, with air shipment for quick delivery so produce reaches Dubai fresh.",
   },
   {
     icon: "✅",
@@ -31,20 +33,28 @@ const values = [
   {
     icon: "🤝",
     title: "Trusted",
-    desc: "Honest dealings and long-term relationships with exporters in India and buyers in the UAE.",
+    desc: "Honest dealings and long-term relationships with exporters in India, regional partners, and buyers in the UAE.",
   },
   {
     icon: "🚢",
     title: "Air & Container Shipping",
-    desc: "Most of our imports come by air shipment, and we also bring in full containers for larger volumes.",
+    desc: "Fast air freight for delicate perishables and full containers for larger seasonal and wholesale volumes.",
   },
 ];
 
 const steps = [
-  { tag: "Step 1", text: "Partner with genuine exporters in India" },
+  { tag: "Step 1", text: "Partner with genuine exporters in India and global growers" },
   { tag: "Step 2", text: "Ship by air or container, depending on the product" },
   { tag: "Step 3", text: "Receive and supply at Al Aweer Market, Dubai" },
-  { tag: "Step 4", text: "Deliver fresh produce to UAE buyers" },
+  { tag: "Step 4", text: "Deliver fresh produce to Dubai homes and UAE buyers" },
+];
+
+const seoLinks = [
+  { to: "/fruits-home-delivery-dubai", label: "Fruits Home Delivery Dubai" },
+  { to: "/vegetables-home-delivery-dubai", label: "Vegetables Home Delivery Dubai" },
+  { to: "/indian-fruits-vegetables-uae", label: "Indian Fruits & Vegetables UAE" },
+  { to: "/pakistani-fruits-vegetables-uae", label: "Pakistani Fruits & Vegetables UAE" },
+  { to: "/imported-exotic-fruits-dubai", label: "Imported & Exotic Fruits Dubai" },
 ];
 
 export default function AboutUs() {
@@ -55,15 +65,47 @@ export default function AboutUs() {
     return () => clearTimeout(t);
   }, []);
 
+  const title = `About Us - ${BRAND} | Fruits & Vegetables Importer in Dubai, UAE`;
+  const description =
+    "CPNA Food Stuff imports fresh fruits & vegetables to the UAE by air and container. Based at Al Aweer Market, Dubai. Home delivery & exporter partnerships welcome.";
+
+  const schemaGraph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${WEBSITE}/` },
+          { "@type": "ListItem", position: 2, name: "About Us", item: PAGE_URL },
+        ],
+      },
+      {
+        "@type": "Organization",
+        name: BRAND,
+        url: WEBSITE,
+        email: EMAIL,
+        telephone: PHONE_TEL,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: ADDRESS_LINE1,
+          addressLocality: "Dubai",
+          addressCountry: "AE",
+        },
+      },
+    ],
+  };
+
   return (
     <>
       <Helmet>
-        <title>About Us - {BRAND} | Fruits & Vegetables Importer in UAE</title>
-        <meta
-          name="description"
-          content="CPNA Food Stuff imports fresh fruits & vegetables from India to the UAE by air and container. Based at Al Aweer Market, Dubai. Exporters welcome for business partnership."
-        />
-        <link rel="canonical" href={`${WEBSITE}/about`} />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={PAGE_URL} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={PAGE_URL} />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify(schemaGraph)}</script>
       </Helmet>
 
       <div className="min-h-screen bg-[#fafaf7] font-sans text-gray-800">
@@ -83,12 +125,12 @@ export default function AboutUs() {
               Al Aweer Market · Dubai, UAE
             </span>
             <h1 className="text-4xl md:text-5xl font-extrabold leading-tight mb-5 drop-shadow">
-              India's Finest Fruits & Vegetables,
+              Fresh Fruits &amp; Vegetables,
               <br />
-              <span className="text-yellow-300">Delivered to the UAE</span>
+              <span className="text-yellow-300">Delivered Across Dubai &amp; the UAE</span>
             </h1>
             <p className="text-lg text-green-100 max-w-xl mx-auto leading-relaxed">
-              Fresh • Quality • Trusted. {BRAND} is a fruits & vegetables supplier in the UAE, importing directly from India by air and container.
+              Fresh • Quality • Trusted. {BRAND} supplies fruits and vegetables in the UAE, importing from India and global markets by air and container.
             </p>
           </div>
         </section>
@@ -111,13 +153,13 @@ export default function AboutUs() {
             <div className="md:w-1/2">
               <span className="text-xs font-bold uppercase tracking-widest text-green-600">Who We Are</span>
               <h2 className="text-3xl font-extrabold mt-2 mb-5 text-gray-800 leading-snug">
-                A Bridge Between <span className="text-green-600">Indian Farms & UAE Markets</span>
+                A Bridge Between <span className="text-green-600">Farms &amp; UAE Markets</span>
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4">
-                {BRAND} imports fruits and vegetables from India and supplies them in the UAE. Most of our produce arrives by air shipment, and we also bring in containers for bulk orders.
+                {BRAND} imports fruits and vegetables from India and global origins and supplies them in the UAE. Most of our produce arrives by air shipment, and we also bring in containers for bulk orders.
               </p>
               <p className="text-gray-600 leading-relaxed mb-4">
-                We are based at the Al Aweer Vegetables & Fruits Market in Dubai, right where the UAE's fresh produce trade happens.
+                We are based at the Al Aweer Vegetables &amp; Fruits Market in Dubai, right where the UAE&apos;s fresh produce trade happens.
               </p>
               <p className="text-gray-600 leading-relaxed">
                 Our promise is simple: fresh, good-quality produce from people you can trust.
@@ -172,7 +214,7 @@ export default function AboutUs() {
           <div className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-100 rounded-2xl p-8 md:p-10 text-center">
             <span className="text-xs font-bold uppercase tracking-widest text-green-600">Partner With Us</span>
             <h2 className="text-2xl md:text-3xl font-extrabold mt-2 mb-4 text-gray-800">
-              Are You an Exporter in India?
+              Are You an Exporter or Produce Supplier?
             </h2>
             <p className="text-gray-600 max-w-xl mx-auto leading-relaxed mb-6">
               We are looking for exporters who want a real business partnership. If you export fruits or vegetables and want a dependable buyer in the UAE, get in touch.
@@ -196,18 +238,35 @@ export default function AboutUs() {
           </div>
         </section>
 
+        {/* Explore Produce Pages */}
+        <section className="max-w-4xl mx-auto px-6 pb-12">
+          <div className="bg-white rounded-2xl border border-gray-100 p-6 text-center">
+            <h2 className="text-lg font-extrabold text-gray-800 mb-3">Explore Our Dubai Delivery Pages</h2>
+            <div className="flex flex-wrap gap-2 justify-center">
+              {seoLinks.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="text-xs font-bold bg-green-50 text-green-700 border border-green-200 px-3.5 py-2 rounded-full hover:bg-green-100 transition-colors"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Contact Us */}
         <section className="max-w-4xl mx-auto px-6 pb-16">
           <div className="text-center mb-10">
             <span className="text-xs font-bold uppercase tracking-widest text-green-600">Get in Touch</span>
             <h2 className="text-3xl font-extrabold mt-2 text-gray-800">Contact Us</h2>
             <p className="text-gray-500 mt-3 text-sm max-w-md mx-auto">
-              Questions, orders or partnership enquiries — we'd love to hear from you.
+              Questions, orders or partnership enquiries — we&apos;d love to hear from you.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {/* Phone */}
             <a
               href={`tel:${PHONE_TEL}`}
               className="flex items-center gap-4 p-5 rounded-xl border border-gray-100 hover:border-green-200 hover:shadow-md transition-all duration-300 bg-white group"
@@ -221,7 +280,6 @@ export default function AboutUs() {
               </div>
             </a>
 
-            {/* Email */}
             <a
               href={`mailto:${EMAIL}`}
               className="flex items-center gap-4 p-5 rounded-xl border border-gray-100 hover:border-green-200 hover:shadow-md transition-all duration-300 bg-white group"
@@ -235,7 +293,6 @@ export default function AboutUs() {
               </div>
             </a>
 
-            {/* Website */}
             <a
               href={WEBSITE}
               target="_blank"
@@ -247,11 +304,10 @@ export default function AboutUs() {
               </div>
               <div>
                 <p className="text-xs text-gray-400 font-medium mb-0.5">Website</p>
-                <p className="font-bold text-gray-800">cpnafoods.com</p>
+                <p className="font-bold text-gray-800">cpnafoods.shop</p>
               </div>
             </a>
 
-            {/* Address */}
             <div className="flex items-center gap-4 p-5 rounded-xl border border-gray-100 bg-white">
               <div className="w-11 h-11 rounded-full bg-green-100 flex items-center justify-center text-xl">
                 📍
@@ -274,7 +330,7 @@ export default function AboutUs() {
               Fresh • Quality • Trusted 🌿
             </h2>
             <p className="text-green-200 text-base">
-              Your reliable fruits & vegetables supplier in the UAE.
+              Your reliable fruits &amp; vegetables supplier in the UAE.
             </p>
           </div>
         </section>

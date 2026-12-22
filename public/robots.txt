@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+Allow: /user/product
+Allow: /user/about
+Allow: /user/contect
+Allow: /user/privacy
+Allow: /user/termcondition
+Allow: /fruits-home-delivery-dubai
+Allow: /vegetables-home-delivery-dubai
+Allow: /indian-fruits-vegetables-uae
+Allow: /pakistani-fruits-vegetables-uae
+Allow: /imported-exotic-fruits-dubai
+Allow: /user/deleteaccount
+
+Disallow: /api/
+Disallow: /admin/
+Disallow: /cart
+Disallow: /checkout
+
+Sitemap: https://www.cpnafoods.shop/sitemap.xml

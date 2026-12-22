@@ -1,11 +1,14 @@
 import { useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 
 const BRAND = "CPNA Food Stuff";
 const PHONE_DISPLAY = "+971 56 957 5751";
 const PHONE_TEL = "+971569575751";
 const WHATSAPP = "https://wa.me/971569575751";
 const EMAIL = "Cpnafoodstuff@gmail.com";
-const WEBSITE = "https://shop.cpnafoods.com";
+const WEBSITE = "https://www.cpnafoods.shop";
+const PAGE_URL = `${WEBSITE}/user/deleteaccount`;
 const ADDRESS = "Al Aweer Vegetables & Fruits Market, Dubai, United Arab Emirates";
 
 const sections = [
@@ -57,9 +60,16 @@ Once the applicable retention period has passed, all remaining data will be perm
 
 Email: ${EMAIL}
 WhatsApp / Phone: ${PHONE_DISPLAY}
-Website: shop.cpnafoods.com
+Website: cpnafoods.shop
 Address: ${ADDRESS}`,
   },
+];
+
+const relatedLinks = [
+  { to: "/user/privacy", label: "Privacy Policy" },
+  { to: "/user/termcondition", label: "Terms & Conditions" },
+  { to: "/user/about", label: "About Us" },
+  { to: "/fruits-home-delivery-dubai", label: "Fruits Delivery Dubai" },
 ];
 
 export default function DeleteAccount() {
@@ -71,6 +81,28 @@ export default function DeleteAccount() {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const title = `Delete Account - ${BRAND} | Data Deletion Request`;
+  const description = `Request permanent deletion of your ${BRAND} account and personal data. Processed within 7 business days by our Dubai team.`;
+
+  const schemaGraph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${WEBSITE}/` },
+          { "@type": "ListItem", position: 2, name: "Delete Account", item: PAGE_URL },
+        ],
+      },
+      {
+        "@type": "WebPage",
+        name: title,
+        description,
+        url: PAGE_URL,
+      },
+    ],
+  };
+
   const gradientStyle = {
     background:
       "radial-gradient(ellipse at 60% 40%, #4cdb65 0%, #22c55e 30%, #16a34a 60%, #15803d 100%)",
@@ -79,226 +111,245 @@ export default function DeleteAccount() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-        .gk-font { font-family: 'DM Sans', sans-serif; }
+    <>
+      <Helmet>
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <meta name="robots" content="noindex, follow" />
+        <link rel="canonical" href={PAGE_URL} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={PAGE_URL} />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify(schemaGraph)}</script>
+      </Helmet>
 
-        .hero-overlay::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background:
-            radial-gradient(ellipse at 25% 60%, rgba(255,255,255,0.13) 0%, transparent 55%),
-            radial-gradient(ellipse at 80% 10%, rgba(255,255,255,0.07) 0%, transparent 40%);
-          pointer-events: none;
-        }
+      <div className="min-h-screen bg-gray-50">
+        <style>{`
+          @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+          .gk-font { font-family: 'DM Sans', sans-serif; }
 
-        .gk-pill {
-          background: rgba(255,255,255,0.18);
-          border: 1px solid rgba(255,255,255,0.35);
-          backdrop-filter: blur(4px);
-        }
+          .hero-overlay::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+              radial-gradient(ellipse at 25% 60%, rgba(255,255,255,0.13) 0%, transparent 55%),
+              radial-gradient(ellipse at 80% 10%, rgba(255,255,255,0.07) 0%, transparent 40%);
+            pointer-events: none;
+          }
 
-        .watermark {
-          position: absolute;
-          font-family: 'DM Sans', sans-serif;
-          font-weight: 900;
-          font-size: 6rem;
-          color: rgba(255,255,255,0.08);
-          line-height: 1;
-          letter-spacing: -4px;
-          user-select: none;
-          pointer-events: none;
-        }
+          .gk-pill {
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.35);
+            backdrop-filter: blur(4px);
+          }
 
-        .sidebar-btn-active {
-          background-color: #dcfce7;
-          color: #15803d;
-          font-weight: 700;
-        }
-        .sidebar-btn-inactive {
-          color: #6b7280;
-        }
-        .sidebar-btn-inactive:hover {
-          background-color: #f0fdf4;
-          color: #15803d;
-        }
-      `}</style>
+          .watermark {
+            position: absolute;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 900;
+            font-size: 6rem;
+            color: rgba(255,255,255,0.08);
+            line-height: 1;
+            letter-spacing: -4px;
+            user-select: none;
+            pointer-events: none;
+          }
 
-      {/* ── HERO ── */}
-      <div className="w-full py-16 px-4 text-center hero-overlay gk-font" style={gradientStyle}>
-        <span className="watermark" style={{ left: "24px", top: "50%", transform: "translateY(-50%)" }}>🌿</span>
-        <span className="watermark" style={{ right: "24px", bottom: "-10px" }}>CPNA</span>
+          .sidebar-btn-active {
+            background-color: #dcfce7;
+            color: #15803d;
+            font-weight: 700;
+          }
+          .sidebar-btn-inactive {
+            color: #6b7280;
+          }
+          .sidebar-btn-inactive:hover {
+            background-color: #f0fdf4;
+            color: #15803d;
+          }
+        `}</style>
 
-        <div className="relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-6 gk-pill">
-          <span className="text-sm">🥭</span>
-          <span className="text-xs font-semibold tracking-widest uppercase text-white">
-            {BRAND} · Fresh Fruits & Vegetables
-          </span>
-        </div>
+        {/* ── HERO ── */}
+        <div className="w-full py-16 px-4 text-center hero-overlay gk-font" style={gradientStyle}>
+          <span className="watermark" style={{ left: "24px", top: "50%", transform: "translateY(-50%)" }}>🌿</span>
+          <span className="watermark" style={{ right: "24px", bottom: "-10px" }}>CPNA</span>
 
-        <h1 className="relative z-10 text-4xl md:text-5xl font-bold text-white mb-4 gk-font">
-          Delete Your{" "}
-          <span style={{ color: "#facc15" }}>Account</span>
-        </h1>
-        <p className="relative z-10 text-sm md:text-base max-w-lg mx-auto leading-relaxed gk-font" style={{ color: "rgba(255,255,255,0.85)" }}>
-          We're sorry to see you go. Here's how you can request deletion of your {BRAND} account and all associated data.
-        </p>
-
-        <div className="relative z-10 flex flex-wrap justify-center gap-6 mt-8 gk-font">
-          {["📅 Last Updated: November 2026", "📄 Version 1.0"].map((text) => (
-            <div key={text} className="flex items-center gap-2 text-xs" style={{ color: "rgba(255,255,255,0.75)" }}>
-              {text}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ── BODY ── */}
-      <div className="max-w-5xl mx-auto px-4 py-10 flex flex-col lg:flex-row gap-8 gk-font">
-
-        {/* Sidebar */}
-        <aside className="lg:w-60 shrink-0">
-          <div className="lg:sticky lg:top-6 rounded-2xl overflow-hidden border border-gray-200 shadow-sm">
-            <div
-              className="px-4 py-3"
-              style={{
-                background: "radial-gradient(ellipse at 70% 50%, #22c55e 0%, #15803d 100%)",
-              }}
-            >
-              <p className="text-xs font-bold tracking-widest uppercase text-white">
-                Table of Contents
-              </p>
-            </div>
-            <div className="bg-white p-2">
-              {sections.map((s, i) => (
-                <button
-                  key={s.id}
-                  onClick={() => handleScroll(s.id)}
-                  className={`w-full text-left rounded-lg px-3 py-2 mb-0.5 text-xs leading-snug transition-colors ${
-                    activeId === s.id ? "sidebar-btn-active" : "sidebar-btn-inactive"
-                  }`}
-                >
-                  {i + 1}. {s.title}
-                </button>
-              ))}
-            </div>
+          <div className="relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-6 gk-pill">
+            <span className="text-sm">🥭</span>
+            <span className="text-xs font-semibold tracking-widest uppercase text-white">
+              {BRAND} · Fresh Fruits &amp; Vegetables
+            </span>
           </div>
 
-          {/* Quick contact card in sidebar */}
-          <div className="mt-4 rounded-2xl border border-green-100 bg-green-50 p-4">
-            <p className="text-xs font-bold text-green-700 uppercase tracking-widest mb-3">Quick Contact</p>
-            <a href={`tel:${PHONE_TEL}`} className="flex items-center gap-2 text-xs text-gray-700 hover:text-green-700 mb-2">
-              <span>📞</span> {PHONE_DISPLAY}
-            </a>
-            <a href={`mailto:${EMAIL}`} className="flex items-center gap-2 text-xs text-gray-700 hover:text-green-700 mb-2 break-all">
-              <span>✉️</span> {EMAIL}
-            </a>
-            <p className="flex items-center gap-2 text-xs text-gray-500">
-              <span>📍</span> Al Aweer Market, Dubai
-            </p>
-          </div>
-        </aside>
+          <h1 className="relative z-10 text-4xl md:text-5xl font-bold text-white mb-4 gk-font">
+            Delete Your <span style={{ color: "#facc15" }}>Account</span>
+          </h1>
+          <p className="relative z-10 text-sm md:text-base max-w-lg mx-auto leading-relaxed gk-font" style={{ color: "rgba(255,255,255,0.85)" }}>
+            We&apos;re sorry to see you go. Here&apos;s how you can request deletion of your {BRAND} account and all associated data.
+          </p>
 
-        {/* Main */}
-        <main className="flex-1 min-w-0">
-
-          {/* Warning banner */}
-          <div className="rounded-2xl p-4 mb-8 flex gap-3" style={{ backgroundColor: "#fffbeb", border: "1px solid #fcd34d" }}>
-            <span className="text-xl shrink-0 mt-0.5">⚠️</span>
-            <p className="text-sm leading-relaxed" style={{ color: "#92400e" }}>
-              Account deletion is <strong>permanent and cannot be undone.</strong> All your saved addresses, preferences and saved lists will be lost. Please make sure you no longer need your order history before proceeding. Questions? Email{" "}
-              <strong>{EMAIL}</strong>
-            </p>
-          </div>
-
-          {/* Sections */}
-          <div className="space-y-4">
-            {sections.map((section, index) => (
-              <div
-                key={section.id}
-                id={section.id}
-                className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden scroll-mt-6"
-              >
-                <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
-                  <span
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-white"
-                    style={{ background: "radial-gradient(ellipse at 60% 40%, #22c55e 0%, #15803d 100%)" }}
-                  >
-                    {index + 1}
-                  </span>
-                  <h2 className="font-bold text-gray-900 text-base">{section.title}</h2>
-                </div>
-
-                <div className="px-5 py-4">
-                  {section.content.split("\n\n").map((para, i) => (
-                    <p key={i} className="text-sm text-gray-600 leading-relaxed mb-3 last:mb-0 whitespace-pre-line break-words">
-                      {para}
-                    </p>
-                  ))}
-                </div>
+          <div className="relative z-10 flex flex-wrap justify-center gap-6 mt-8 gk-font">
+            {["📅 Last Updated: November 2026", "📄 Version 1.0"].map((text) => (
+              <div key={text} className="flex items-center gap-2 text-xs" style={{ color: "rgba(255,255,255,0.75)" }}>
+                {text}
               </div>
             ))}
           </div>
+        </div>
 
-          {/* Footer CTA */}
-          <div
-            className="mt-10 rounded-2xl p-8 text-center hero-overlay"
-            style={gradientStyle}
-          >
-            <span className="watermark" style={{ right: "20px", bottom: "-10px", fontSize: "5rem" }}>🌾</span>
-
-            <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-4 gk-pill">
-                <span className="text-sm">🥦</span>
-                <span className="text-xs font-semibold tracking-widest uppercase text-white">
-                  Need Help Instead?
-                </span>
+        {/* ── BODY ── */}
+        <div className="max-w-5xl mx-auto px-4 py-10 flex flex-col lg:flex-row gap-8 gk-font">
+          {/* Sidebar */}
+          <aside className="lg:w-60 shrink-0">
+            <div className="lg:sticky lg:top-6 rounded-2xl overflow-hidden border border-gray-200 shadow-sm">
+              <div
+                className="px-4 py-3"
+                style={{
+                  background: "radial-gradient(ellipse at 70% 50%, #22c55e 0%, #15803d 100%)",
+                }}
+              >
+                <p className="text-xs font-bold tracking-widest uppercase text-white">
+                  Table of Contents
+                </p>
               </div>
-
-              <h3 className="font-bold text-2xl mb-2 gk-font" style={{ color: "#ffffff" }}>
-                We'd love to{" "}
-                <span style={{ color: "#facc15" }}>keep you</span>
-              </h3>
-              <p className="text-sm max-w-md mx-auto leading-relaxed mb-6 gk-font" style={{ color: "rgba(255,255,255,0.85)" }}>
-                Having trouble with your orders or shipments? Our team at {BRAND} is happy to help before you decide to leave.
-              </p>
-              <div className="flex flex-wrap justify-center gap-3">
-                <a
-                  href={`mailto:${EMAIL}`}
-                  className="bg-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors hover:bg-yellow-50 gk-font"
-                  style={{ color: "#15803d" }}
-                >
-                  ✉️ {EMAIL}
-                </a>
-                <a
-                  href={`tel:${PHONE_TEL}`}
-                  className="border text-white font-semibold text-sm px-5 py-2.5 rounded-xl gk-font"
-                  style={{ borderColor: "rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.15)", backdropFilter: "blur(4px)" }}
-                >
-                  📞 {PHONE_DISPLAY}
-                </a>
-                <a
-                  href={WHATSAPP}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="border text-white font-semibold text-sm px-5 py-2.5 rounded-xl gk-font"
-                  style={{ borderColor: "rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.15)", backdropFilter: "blur(4px)" }}
-                >
-                  💬 WhatsApp
-                </a>
+              <div className="bg-white p-2">
+                {sections.map((s, i) => (
+                  <button
+                    type="button"
+                    key={s.id}
+                    onClick={() => handleScroll(s.id)}
+                    className={`w-full text-left rounded-lg px-3 py-2 mb-0.5 text-xs leading-snug transition-colors ${
+                      activeId === s.id ? "sidebar-btn-active" : "sidebar-btn-inactive"
+                    }`}
+                  >
+                    {i + 1}. {s.title}
+                  </button>
+                ))}
               </div>
+            </div>
 
-              {/* Address */}
-              <p className="mt-6 text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>
-                📍 {ADDRESS}
+            {/* Quick contact card in sidebar */}
+            <div className="mt-4 rounded-2xl border border-green-100 bg-green-50 p-4">
+              <p className="text-xs font-bold text-green-700 uppercase tracking-widest mb-3">Quick Contact</p>
+              <a href={`tel:${PHONE_TEL}`} className="flex items-center gap-2 text-xs text-gray-700 hover:text-green-700 mb-2">
+                <span>📞</span> {PHONE_DISPLAY}
+              </a>
+              <a href={`mailto:${EMAIL}`} className="flex items-center gap-2 text-xs text-gray-700 hover:text-green-700 mb-2 break-all">
+                <span>✉️</span> {EMAIL}
+              </a>
+              <p className="flex items-center gap-2 text-xs text-gray-500">
+                <span>📍</span> Al Aweer Market, Dubai
               </p>
             </div>
-          </div>
+          </aside>
 
-        </main>
+          {/* Main */}
+          <main className="flex-1 min-w-0">
+            {/* Warning banner */}
+            <div className="rounded-2xl p-4 mb-8 flex gap-3" style={{ backgroundColor: "#fffbeb", border: "1px solid #fcd34d" }}>
+              <span className="text-xl shrink-0 mt-0.5">⚠️</span>
+              <p className="text-sm leading-relaxed" style={{ color: "#92400e" }}>
+                Account deletion is <strong>permanent and cannot be undone.</strong> All your saved addresses, preferences and saved lists will be lost. Please make sure you no longer need your order history before proceeding. Questions? Email{" "}
+                <strong>{EMAIL}</strong>
+              </p>
+            </div>
+
+            {/* Sections */}
+            <div className="space-y-4">
+              {sections.map((section, index) => (
+                <div
+                  key={section.id}
+                  id={section.id}
+                  className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden scroll-mt-6"
+                >
+                  <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
+                    <span
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-white"
+                      style={{ background: "radial-gradient(ellipse at 60% 40%, #22c55e 0%, #15803d 100%)" }}
+                    >
+                      {index + 1}
+                    </span>
+                    <h2 className="font-bold text-gray-900 text-base">{section.title}</h2>
+                  </div>
+
+                  <div className="px-5 py-4">
+                    {section.content.split("\n\n").map((para, i) => (
+                      <p key={i} className="text-sm text-gray-600 leading-relaxed mb-3 last:mb-0 whitespace-pre-line break-words">
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Internal Links */}
+            <div className="mt-8 bg-white rounded-2xl border border-gray-100 p-5 flex flex-wrap gap-2">
+              {relatedLinks.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="text-xs font-semibold bg-green-50 text-green-700 border border-green-200 px-3.5 py-1.5 rounded-full hover:bg-green-100"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            {/* Footer CTA */}
+            <div className="mt-6 rounded-2xl p-8 text-center hero-overlay" style={gradientStyle}>
+              <span className="watermark" style={{ right: "20px", bottom: "-10px", fontSize: "5rem" }}>🌾</span>
+
+              <div className="relative z-10">
+                <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-4 gk-pill">
+                  <span className="text-sm">🥦</span>
+                  <span className="text-xs font-semibold tracking-widest uppercase text-white">
+                    Need Help Instead?
+                  </span>
+                </div>
+
+                <h3 className="font-bold text-2xl mb-2 gk-font" style={{ color: "#ffffff" }}>
+                  We&apos;d love to <span style={{ color: "#facc15" }}>keep you</span>
+                </h3>
+                <p className="text-sm max-w-md mx-auto leading-relaxed mb-6 gk-font" style={{ color: "rgba(255,255,255,0.85)" }}>
+                  Having trouble with your orders or shipments? Our team at {BRAND} is happy to help before you decide to leave.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <a
+                    href={`mailto:${EMAIL}`}
+                    className="bg-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors hover:bg-yellow-50 gk-font"
+                    style={{ color: "#15803d" }}
+                  >
+                    ✉️ {EMAIL}
+                  </a>
+                  <a
+                    href={`tel:${PHONE_TEL}`}
+                    className="border text-white font-semibold text-sm px-5 py-2.5 rounded-xl gk-font"
+                    style={{ borderColor: "rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.15)", backdropFilter: "blur(4px)" }}
+                  >
+                    📞 {PHONE_DISPLAY}
+                  </a>
+                  <a
+                    href={WHATSAPP}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border text-white font-semibold text-sm px-5 py-2.5 rounded-xl gk-font"
+                    style={{ borderColor: "rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.15)", backdropFilter: "blur(4px)" }}
+                  >
+                    💬 WhatsApp
+                  </a>
+                </div>
+
+                <p className="mt-6 text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>
+                  📍 {ADDRESS}
+                </p>
+              </div>
+            </div>
+          </main>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

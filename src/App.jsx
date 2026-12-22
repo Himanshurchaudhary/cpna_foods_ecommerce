@@ -11,6 +11,14 @@ import SubCategoriesPage from "./User/Pages/SubCategoriesPage";
 import OrderSuccessPage from "./User/Pages/OrderSuccessPage";
 
 
+import FruitsHomeDeliveryDubai from './User/Pages/FruitsHomeDeliveryDubai';
+import VegetablesHomeDeliveryDubai from './User/Pages/VegetablesHomeDeliveryDubai';
+import IndianFruitsVegetablesUAE from './User/Pages/IndianFruitsVegetablesUAE';
+import PakistaniFruitsVegetablesUAE from './User/Pages/PakistaniFruitsVegetablesUAE';
+import ImportedExoticFruitsDubai from './User/Pages/ImportedExoticFruitsDubai';
+
+
+
 
 
 // User Pages & Components
@@ -40,6 +48,7 @@ import AboutUs from './User/Pages/Aboutus';
 import TermsAndConditions from './User/Pages/Termsandconditions';
 import PrivacyPolicy from './User/Pages/Privacypolicy';
 import DeleteAccount from './User/Pages/Deleteaccount';
+
 
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -391,6 +400,13 @@ function App() {
         <Route path="/user/categories/:categoryId" element={<SubCategoriesPage />} />
         <Route path="/user/categories" element={<CategoriesPage />} />
         <Route path="/order-success" element={<OrderSuccessPage />} />
+                {/* SEO Category Landing Pages */}
+        <Route path="/fruits-home-delivery-dubai" element={<FruitsHomeDeliveryDubai />} />
+        <Route path="/vegetables-home-delivery-dubai" element={<VegetablesHomeDeliveryDubai />} />
+        <Route path="/indian-fruits-vegetables-uae" element={<IndianFruitsVegetablesUAE />} />
+        <Route path="/pakistani-fruits-vegetables-uae" element={<PakistaniFruitsVegetablesUAE />} />
+        <Route path="/imported-exotic-fruits-dubai" element={<ImportedExoticFruitsDubai />} />
+
 
 
         {/* /////////////////// driver /////////////////////////////////// */}

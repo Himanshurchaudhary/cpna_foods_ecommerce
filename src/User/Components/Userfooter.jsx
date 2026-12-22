@@ -16,7 +16,7 @@ const featureBadges = [
         <path d="M12 2a9 9 0 00-9 9c0 5 9 13 9 13s9-8 9-13a9 9 0 00-9-9z"/><circle cx="12" cy="11" r="3"/>
       </svg>
     ),
-    title: 'Fresh from India',
+    title: 'Fresh UAE & Global',
     sub: 'Imported fruits & vegetables',
   },
   {
@@ -80,6 +80,13 @@ const corporateLinks = [
   { label: 'Affiliate Program', href: '/user/affiliate' },
   { label: 'Promotions', href: '/user/promotions' },
 ];
+const deliveryLinks = [
+  { label: 'Fruits Delivery Dubai', href: '/fruits-home-delivery-dubai' },
+  { label: 'Vegetables Delivery Dubai', href: '/vegetables-home-delivery-dubai' },
+  { label: 'Indian Produce UAE', href: '/indian-fruits-vegetables-uae' },
+  { label: 'Pakistani Produce UAE', href: '/pakistani-fruits-vegetables-uae' },
+  { label: 'Imported & Exotic Fruits', href: '/imported-exotic-fruits-dubai' },
+];
 
 const PaymentIcons = () => (
   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
@@ -134,7 +141,7 @@ const UserFooter = () => {
 
         .uf-main-grid {
           display: grid;
-          grid-template-columns: 1.6fr 1fr 1fr 1fr 1.4fr;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1.3fr;
           gap: 32px;
           padding: 40px 48px 32px;
         }
@@ -276,7 +283,7 @@ const UserFooter = () => {
             </div>
 
             <p style={{ color: '#9ca3af', fontSize: 13, lineHeight: 1.75, margin: '0 0 20px', maxWidth: 340 }}>
-              {BRAND_NAME} imports fresh fruits and vegetables from India to the UAE by air and container. Fresh, quality and trusted produce, supplied from Al Aweer Market, Dubai.
+              {BRAND_NAME} delivers farm-fresh fruits and vegetables directly to your doorstep across Dubai and the UAE. Sourced from India and global markets by air and container through Al Aweer Market, we bring fresh, quality, and trusted produce straight to your home.
             </p>
 
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -328,6 +335,17 @@ const UserFooter = () => {
               ))}
             </ul>
           </div>
+
+                    {/* ── Col 4.5: Fresh Delivery (SEO) ── */}
+          <div>
+            <h4 className="uf-col-title">Fresh Delivery</h4>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {deliveryLinks.map(l => (
+                <li key={l.label}><Link to={l.href} className="uf-link">{l.label}</Link></li>
+              ))}
+            </ul>
+          </div>
+
 
           {/* ── Col 5: Install App + Payments ── */}
           <div className="uf-col-install">

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 
 const BRAND = "CPNA Food Stuff";
 const PHONE_DISPLAY = "+971 56 957 5751";
 const PHONE_TEL = "+971569575751";
 const WHATSAPP = "https://wa.me/971569575751";
 const EMAIL = "Cpnafoodstuff@gmail.com";
-const WEBSITE = "https://shop.cpnafoods.com";
+const WEBSITE = "https://www.cpnafoods.shop";
+const PAGE_URL = `${WEBSITE}/user/termcondition`;
 const ADDRESS = "Al Aweer Vegetables & Fruits Market, Dubai, United Arab Emirates";
 
 const sections = [
@@ -94,9 +96,16 @@ If any provision of these terms is found to be unenforceable, the remaining prov
 
 Email: ${EMAIL}
 WhatsApp / Phone: ${PHONE_DISPLAY}
-Website: cpnafoods.com
+Website: cpnafoods.shop
 Address: ${ADDRESS}`,
   },
+];
+
+const relatedLinks = [
+  { to: "/user/privacy", label: "Privacy Policy" },
+  { to: "/user/deleteaccount", label: "Delete Account" },
+  { to: "/user/about", label: "About Us" },
+  { to: "/user/product", label: "All Products" },
 ];
 
 export default function TermsAndConditions() {
@@ -106,6 +115,29 @@ export default function TermsAndConditions() {
     setActiveId(id);
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const title = `Terms & Conditions - ${BRAND} | Dubai & UAE User Agreement`;
+  const description =
+    "Read the Terms & Conditions of CPNA Food Stuff, fruits & vegetables importer and online delivery service at Al Aweer Market, Dubai, UAE.";
+
+  const schemaGraph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${WEBSITE}/` },
+          { "@type": "ListItem", position: 2, name: "Terms & Conditions", item: PAGE_URL },
+        ],
+      },
+      {
+        "@type": "WebPage",
+        name: title,
+        description,
+        url: PAGE_URL,
+      },
+    ],
   };
 
   const gradientStyle = {
@@ -118,9 +150,14 @@ export default function TermsAndConditions() {
   return (
     <>
       <Helmet>
-        <title>Terms & Conditions - CPNA Food Stuff | User Agreement</title>
-        <meta name="description" content="Read the Terms & Conditions of CPNA Food Stuff, fruits & vegetables importer in the UAE." />
-        <link rel="canonical" href={`${WEBSITE}/terms`} />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={PAGE_URL} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={PAGE_URL} />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify(schemaGraph)}</script>
       </Helmet>
 
       <div className="min-h-screen bg-gray-50">
@@ -178,13 +215,12 @@ export default function TermsAndConditions() {
           <div className="relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-6 gk-pill">
             <span className="text-sm">🥭</span>
             <span className="text-xs font-semibold tracking-widest uppercase text-white">
-              {BRAND} · Fresh Fruits & Vegetables
+              {BRAND} · Fresh Fruits &amp; Vegetables
             </span>
           </div>
 
           <h1 className="relative z-10 text-4xl md:text-5xl font-bold text-white mb-4 gk-font">
-            Terms &amp;{" "}
-            <span style={{ color: "#facc15" }}>Conditions</span>
+            Terms &amp; <span style={{ color: "#facc15" }}>Conditions</span>
           </h1>
           <p className="relative z-10 text-sm md:text-base max-w-lg mx-auto leading-relaxed gk-font" style={{ color: "rgba(255,255,255,0.85)" }}>
             Please read these terms carefully before using our website and services. By continuing, you agree to the following.
@@ -201,7 +237,6 @@ export default function TermsAndConditions() {
 
         {/* ── BODY ── */}
         <div className="max-w-5xl mx-auto px-4 py-10 flex flex-col lg:flex-row gap-8 gk-font">
-
           {/* Sidebar */}
           <aside className="lg:w-60 shrink-0">
             <div className="lg:sticky lg:top-6 rounded-2xl overflow-hidden border border-gray-200 shadow-sm">
@@ -218,6 +253,7 @@ export default function TermsAndConditions() {
               <div className="bg-white p-2">
                 {sections.map((s, i) => (
                   <button
+                    type="button"
                     key={s.id}
                     onClick={() => handleScroll(s.id)}
                     className={`w-full text-left rounded-lg px-3 py-2 mb-0.5 text-xs leading-snug transition-colors ${
@@ -247,7 +283,6 @@ export default function TermsAndConditions() {
 
           {/* Main */}
           <main className="flex-1 min-w-0">
-
             {/* Notice banner */}
             <div className="rounded-2xl p-4 mb-8 flex gap-3" style={{ backgroundColor: "#fffbeb", border: "1px solid #fcd34d" }}>
               <span className="text-xl shrink-0 mt-0.5">⚠️</span>
@@ -287,11 +322,21 @@ export default function TermsAndConditions() {
               ))}
             </div>
 
+            {/* Related Links */}
+            <div className="mt-8 bg-white rounded-2xl border border-gray-100 p-5 flex flex-wrap gap-2">
+              {relatedLinks.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="text-xs font-semibold bg-green-50 text-green-700 border border-green-200 px-3.5 py-1.5 rounded-full hover:bg-green-100"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
             {/* Footer CTA */}
-            <div
-              className="mt-10 rounded-2xl p-8 text-center hero-overlay"
-              style={gradientStyle}
-            >
+            <div className="mt-6 rounded-2xl p-8 text-center hero-overlay" style={gradientStyle}>
               <span className="watermark" style={{ right: "20px", bottom: "-10px", fontSize: "5rem" }}>🌾</span>
 
               <div className="relative z-10">
@@ -303,8 +348,7 @@ export default function TermsAndConditions() {
                 </div>
 
                 <h3 className="font-bold text-2xl mb-2 gk-font" style={{ color: "#ffffff" }}>
-                  Fresh. Quality.{" "}
-                  <span style={{ color: "#facc15" }}>Trusted.</span>
+                  Fresh. Quality. <span style={{ color: "#facc15" }}>Trusted.</span>
                 </h3>
                 <p className="text-sm max-w-md mx-auto leading-relaxed mb-6 gk-font" style={{ color: "rgba(255,255,255,0.85)" }}>
                   By doing business with {BRAND}, you trust us with your fresh produce needs. We promise to uphold quality, transparency, and fairness in everything we do.
@@ -339,7 +383,6 @@ export default function TermsAndConditions() {
                 </p>
               </div>
             </div>
-
           </main>
         </div>
       </div>
