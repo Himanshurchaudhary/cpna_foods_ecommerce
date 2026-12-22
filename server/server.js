@@ -12,6 +12,13 @@ const { connectDB } = require('./config/db.js');
 const { stripeWebhook } = require('./controllers/dependenceController/paymentSettingController');
 
 const app = express();
+app.use((req, res, next) => {
+  const host = (req.headers.host || '').toLowerCase().split(':')[0];
+  if (host === 'cpnafoods.shop' && !req.originalUrl.startsWith('/api/')) {
+    return res.redirect(301, `https://www.cpnafoods.shop${req.originalUrl}`);
+  }
+  next();
+});
 connectDB();
 
 app.use(cors());
